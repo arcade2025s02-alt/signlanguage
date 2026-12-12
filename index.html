@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SignBridge AI — Bidirectional Sign Language Translator</title>
+  <title>SignBridge AI — Bidirectional Sign Language & Emergency SOS</title>
 
-  <!-- Google Fonts: Inter & Noto Sans Devanagari for crisp English + Hindi UI -->
+  <!-- Google Fonts: Inter & Noto Sans Devanagari -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS -->
+  <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -19,124 +19,77 @@
         extend: {
           fontFamily: {
             sans: ['Inter', 'Noto Sans Devanagari', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              400: '#818cf8',
-              500: '#6366f1',
-              600: '#4f46e5',
-            }
           }
         }
       }
     };
   </script>
 
-  <!-- MediaPipe Hands & Camera Utils (loaded via jsDelivr CDN) -->
+  <!-- MediaPipe Hands & Camera Utils via jsDelivr CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
 
   <style>
-    /* Base styling & scrollbar */
     html, body {
       font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
-      background-color: #0b1120;
+      background-color: #020617;
       color: #f1f5f9;
       overflow-x: hidden;
     }
 
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #0f172a;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #475569;
-    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
 
-    /* Animated Hand Avatar Motion Keyframes */
-    @keyframes hand-wave {
-      0%, 100% { transform: rotate(0deg); }
-      25% { transform: rotate(-14deg); }
-      75% { transform: rotate(14deg); }
-    }
+    /* Animated Hand Avatar Keyframes */
     @keyframes hand-pulse {
       0%, 100% { transform: scale(1); filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.45)); }
-      50% { transform: scale(1.07); filter: drop-shadow(0 0 20px rgba(239, 68, 68, 0.85)); }
+      50% { transform: scale(1.06); filter: drop-shadow(0 0 18px rgba(239, 68, 68, 0.85)); }
     }
     @keyframes hand-nod {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-10px); }
+      50% { transform: translateY(-9px); }
     }
     @keyframes hand-shake {
       0%, 100% { transform: translateX(0px); }
-      25% { transform: translateX(-9px); }
-      75% { transform: translateX(9px); }
-    }
-    @keyframes hand-circle {
-      0% { transform: translate(0px, 0px); }
-      25% { transform: translate(7px, -5px); }
-      50% { transform: translate(0px, -10px); }
-      75% { transform: translate(-7px, -5px); }
-      100% { transform: translate(0px, 0px); }
-    }
-    @keyframes hand-beckon {
-      0%, 100% { transform: rotate(0deg) translateY(0); }
-      50% { transform: rotate(-10deg) translateY(6px); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
     }
     @keyframes sos-flash {
       0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
-      50% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
-    }
-    @keyframes mic-ring {
-      0% { transform: scale(0.95); opacity: 0.9; }
-      100% { transform: scale(1.45); opacity: 0; }
+      50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
     }
 
-    .anim-wave { animation: hand-wave 1.1s ease-in-out infinite; transform-origin: 50% 85%; }
-    .anim-pulse { animation: hand-pulse 1.1s ease-in-out infinite; transform-origin: 50% 50%; }
-    .anim-nod { animation: hand-nod 1s ease-in-out infinite; }
+    .anim-pulse { animation: hand-pulse 1.15s ease-in-out infinite; transform-origin: 50% 50%; }
+    .anim-nod { animation: hand-nod 1.05s ease-in-out infinite; }
     .anim-shake { animation: hand-shake 0.9s ease-in-out infinite; }
-    .anim-circle { animation: hand-circle 1.6s linear infinite; }
-    .anim-beckon { animation: hand-beckon 1s ease-in-out infinite; transform-origin: 50% 80%; }
-    .anim-static { transition: transform 0.3s ease; }
-
+    .anim-static { transition: transform 0.25s ease; }
     .sos-pulse { animation: sos-flash 1.4s infinite; }
 
-    /* Mirror video & overlay canvas cleanly */
-    .mirror-view {
-      transform: scaleX(-1);
-    }
+    .mirror-view { transform: scaleX(-1); }
 
-    /* Smooth tab fade */
-    .tab-panel {
-      animation: fadeIn 0.22s ease-out;
-    }
+    .tab-panel { animation: fadeIn 0.2s ease-out; }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
-<body class="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-indigo-500/40">
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-emerald-500/30">
 
-  <!-- Global Emergency Alert Banner (Hidden by default) -->
+  <!-- ========================================================= -->
+  <!-- ACTIVE EMERGENCY ALERT BANNER (Global Top Overlay)        -->
+  <!-- ========================================================= -->
   <div id="emergencyBanner" class="hidden fixed top-0 inset-x-0 z-50 bg-red-600 text-white px-4 py-3 shadow-2xl border-b border-red-400">
     <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/20 font-bold text-lg animate-pulse">!</span>
-        <div>
-          <p class="text-xs uppercase tracking-wider font-semibold text-red-100" data-i18n="sosActive">EMERGENCY ALERT BROADCAST</p>
-          <p id="emergencyBannerText" class="text-base sm:text-lg font-extrabold leading-tight">I need help!</p>
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/20 font-extrabold text-lg animate-pulse">🚨</span>
+        <div class="min-w-0">
+          <p class="text-[11px] uppercase tracking-wider font-bold text-red-100" data-i18n="sosActive">EMERGENCY ALERT ACTIVE</p>
+          <p id="emergencyBannerText" class="text-base sm:text-lg font-extrabold leading-tight truncate">I need help</p>
         </div>
       </div>
-      <button onclick="dismissEmergencyBanner()" class="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-sm font-semibold transition">
+      <button onclick="dismissEmergencyBanner()" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-sm font-bold transition shrink-0">
         ✕
       </button>
     </div>
@@ -145,35 +98,86 @@
   <!-- Toast Notification Container -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
 
-  <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-40 backdrop-blur-xl bg-slate-900/85 border-b border-slate-800/80">
+  <!-- ========================================================= -->
+  <!-- NTFY.SH SETTINGS DRAWER / MODAL                           -->
+  <!-- ========================================================= -->
+  <div id="ntfyModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="h-8 w-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-base">🔔</span>
+          <div>
+            <h3 class="text-base font-extrabold text-white" data-i18n="ntfyModalTitle">ntfy.sh Push Notifications</h3>
+            <p class="text-[11px] text-slate-400" data-i18n="ntfyModalSub">Instant alerts to your ntfy mobile app</p>
+          </div>
+        </div>
+        <button onclick="toggleNtfyModal(false)" class="h-8 w-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold transition">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <!-- Enable Toggle -->
+        <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+          <div>
+            <p class="text-sm font-bold text-white" data-i18n="ntfyEnableLabel">Enable ntfy Push Alerts</p>
+            <p class="text-xs text-slate-400" data-i18n="ntfyEnableDesc">Auto-send on SOS tap &amp; camera sign detection</p>
+          </div>
+          <button id="ntfySwitchBtn" onclick="toggleNtfyEnabled()" class="relative inline-flex h-7 w-12 items-center rounded-full transition bg-slate-700">
+            <span id="ntfySwitchKnob" class="inline-block h-5 w-5 transform rounded-full bg-white transition translate-x-1"></span>
+          </button>
+        </div>
+
+        <!-- Topic Name Input -->
+        <div class="space-y-1.5">
+          <label for="ntfyTopicInput" class="block text-xs font-bold uppercase tracking-wider text-slate-300" data-i18n="ntfyTopicLabel">
+            ntfy Topic Name
+          </label>
+          <div class="flex items-center rounded-xl bg-slate-950 border border-slate-700 focus-within:border-emerald-500 overflow-hidden">
+            <span class="px-3 text-xs font-mono text-slate-500 bg-slate-900/80 py-2.5 border-r border-slate-800">ntfy.sh/</span>
+            <input id="ntfyTopicInput" type="text" oninput="saveNtfyTopic(this.value)"
+              placeholder="signbridge-sos-alert"
+              class="w-full bg-transparent px-3 py-2.5 text-sm font-semibold text-white placeholder-slate-500 outline-none" />
+          </div>
+          <p class="text-[11px] text-slate-400" data-i18n="ntfyTopicHint">
+            Subscribe to this exact topic in the ntfy Android/iOS app to receive urgent alerts.
+          </p>
+        </div>
+
+        <!-- Test Notification Button -->
+        <div class="flex items-center gap-2.5 pt-1">
+          <button onclick="sendTestNtfy()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-sm font-bold shadow-lg shadow-emerald-600/25 transition">
+            🚀 <span data-i18n="ntfyTestBtn">Send Test Notification</span>
+          </button>
+          <button onclick="toggleNtfyModal(false)" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-bold border border-slate-700 transition">
+            <span data-i18n="doneBtn">Done</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- TOP NAVIGATION HEADER                                     -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-slate-900/90 border-b border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- Brand Logo & Title -->
+      <!-- App Logo & Title -->
       <div class="flex items-center gap-3">
-        <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-indigo-500/25">
-          <!-- Custom Hand Bridge SVG Icon -->
+        <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-emerald-500/25">
           <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V6a1.5 1.5 0 013 0v4.5m0-4.5V4.5a1.5 1.5 0 013 0V10m0-4a1.5 1.5 0 013 0v5.5m0-3a1.5 1.5 0 013 0v4.5a6.5 6.5 0 01-6.5 6.5h-1.5a6 6 0 01-5.2-3l-2.1-3.6a1.5 1.5 0 012.5-1.6L7 13" />
           </svg>
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white to-indigo-200 bg-clip-text text-transparent">
-              SignBridge AI
-            </h1>
-            <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-              30+ Signs
-            </span>
-          </div>
-          <p class="text-xs text-slate-400" data-i18n="appSubtitle">Bidirectional Sign Language Translator</p>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">SignBridge AI</h1>
+          <p class="text-[11px] sm:text-xs text-slate-400" data-i18n="appSubtitle">Bidirectional Sign Language &amp; Emergency SOS</p>
         </div>
       </div>
 
-      <!-- Global Controls: Language Selector & Voice Toggle -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Language Toggle -->
-        <div class="flex items-center bg-slate-800/90 p-1 rounded-xl border border-slate-700/80">
-          <button id="langEnBtn" onclick="setLanguage('en')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-indigo-600 text-white shadow">
+      <!-- Global Header Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Language Toggle (EN / हिंदी) -->
+        <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700">
+          <button id="langEnBtn" onclick="setLanguage('en')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-600 text-white shadow">
             EN
           </button>
           <button id="langHiBtn" onclick="setLanguage('hi')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white">
@@ -181,88 +185,91 @@
           </button>
         </div>
 
-        <!-- Global Voice Output (TTS) Toggle -->
-        <button id="voiceToggleBtn" onclick="toggleVoiceOutput()" class="flex items-center gap-2 px-3 py-2 rounded-xl border transition font-semibold text-xs sm:text-sm bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25">
+        <!-- Voice ON/OFF Toggle -->
+        <button id="voiceToggleBtn" onclick="toggleVoiceOutput()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl border transition font-bold text-xs bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25">
           <span id="voiceIcon">🔊</span>
           <span data-i18n="voiceLabel">Voice</span>
-          <span id="voiceStateBadge" class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-500 text-slate-950">ON</span>
+          <span id="voiceStateBadge" class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-emerald-500 text-slate-950">ON</span>
+        </button>
+
+        <!-- ntfy Alerts Config Button with Live ON/OFF Dot -->
+        <button id="ntfyHeaderBtn" onclick="toggleNtfyModal(true)" class="flex items-center gap-2 px-3 py-2 rounded-xl border transition font-bold text-xs bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700">
+          <span id="ntfyStatusDot" class="h-2 w-2 rounded-full bg-slate-500"></span>
+          <span>🔔 ntfy</span>
+          <span id="ntfyHeaderBadge" class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-slate-700 text-slate-300">OFF</span>
         </button>
       </div>
     </div>
 
-    <!-- Main 3-Tab Navigation Bar -->
+    <!-- 3-Tab Navigation Bar -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-3">
-      <nav class="grid grid-cols-3 gap-2 bg-slate-900 p-1.5 rounded-2xl border border-slate-800" role="tablist">
+      <nav class="grid grid-cols-3 gap-2 bg-slate-950 p-1.5 rounded-2xl border border-slate-800" role="tablist">
         <button id="tabBtnCamera" onclick="switchTab('camera')" role="tab" aria-selected="true"
-          class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-indigo-600 text-white shadow-lg shadow-indigo-600/25">
+          class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-emerald-600 text-white shadow-lg shadow-emerald-600/25">
           <span>📷</span>
-          <span class="truncate" data-i18n="tabCamera">Sign → Text & Voice</span>
+          <span class="truncate" data-i18n="tabCamera">Sign → Text &amp; Voice</span>
         </button>
         <button id="tabBtnReverse" onclick="switchTab('reverse')" role="tab" aria-selected="false"
-          class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-400 hover:text-white hover:bg-slate-800/80">
+          class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-400 hover:text-white hover:bg-slate-800">
           <span>🎙️</span>
-          <span class="truncate" data-i18n="tabReverse">Text / Voice → Sign</span>
+          <span class="truncate" data-i18n="tabReverse">Voice / Text → Sign</span>
         </button>
-        <button id="tabBtnDict" onclick="switchTab('dictionary')" role="tab" aria-selected="false"
-          class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-400 hover:text-white hover:bg-slate-800/80">
-          <span>📖</span>
-          <span class="truncate" data-i18n="tabDict">30-Sign Guide</span>
+        <button id="tabBtnGuide" onclick="switchTab('guide')" role="tab" aria-selected="false"
+          class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-400 hover:text-white hover:bg-slate-800">
+          <span>✋</span>
+          <span class="truncate" data-i18n="tabGuide">Sign Guide (7)</span>
         </button>
       </nav>
     </div>
   </header>
 
-  <!-- Main Content Area -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-6">
+  <!-- ========================================================= -->
+  <!-- MAIN CONTENT CONTAINER                                    -->
+  <!-- ========================================================= -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
 
     <!-- ========================================================= -->
-    <!-- TAB 1: SIGN -> TEXT & VOICE (LIVE CAMERA + HAND TRACKING) -->
+    <!-- PERSISTENT 8 QUICK-SOS EMERGENCY TAP BUTTONS (ALL TABS)   -->
     <!-- ========================================================= -->
-    <section id="panelCamera" class="tab-panel space-y-5">
-
-      <!-- Quick Emergency SOS Strip -->
-      <div class="rounded-2xl bg-gradient-to-r from-red-950/70 via-slate-900 to-red-950/60 border border-red-500/30 p-3.5 sm:p-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <span class="h-2.5 w-2.5 rounded-full bg-red-500 sos-pulse"></span>
-            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-red-300" data-i18n="sosStripTitle">
-              Emergency Quick-SOS (1-Tap Voice Alert)
-            </span>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="triggerEmergencySOS('I need help!', 'मुझे मदद चाहिए!')" class="px-3 py-2 rounded-xl bg-red-600 hover:bg-red-500 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-md shadow-red-600/30 transition">
-              🆘 <span data-i18n="sosHelp">I need help</span>
-            </button>
-            <button onclick="triggerEmergencySOS('I need water please.', 'मुझे कृपया पानी चाहिए।')" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-md shadow-sky-600/30 transition">
-              💧 <span data-i18n="sosWater">I need water</span>
-            </button>
-            <button onclick="triggerEmergencySOS('Emergency! Please call an ambulance immediately.', 'आपातकाल! कृपया तुरंत एम्बुलेंस बुलाएँ।')" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-md shadow-amber-600/30 transition">
-              🚑 <span data-i18n="sosAmbulance">Call Ambulance</span>
-            </button>
-            <button onclick="triggerEmergencySOS('I am in severe pain. I need a doctor.', 'मुझे बहुत दर्द हो रहा है। मुझे डॉक्टर चाहिए।')" class="px-3 py-2 rounded-xl bg-rose-700 hover:bg-rose-600 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-md shadow-rose-700/30 transition">
-              🏥 <span data-i18n="sosPain">I am in pain</span>
-            </button>
-          </div>
+    <section class="rounded-2xl bg-gradient-to-br from-red-950/60 via-slate-900 to-slate-900 border border-red-500/35 p-4 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="h-2.5 w-2.5 rounded-full bg-red-500 sos-pulse"></span>
+          <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-red-300" data-i18n="sosBarTitle">
+            Quick-SOS Emergency Tap Alerts (8 Commands)
+          </h2>
         </div>
+        <span class="text-[11px] font-semibold text-slate-400" data-i18n="sosBarHint">
+          1-Tap: Voice + Banner + ntfy Alert
+        </span>
       </div>
 
-      <!-- Main 2-Column Camera & Output Grid -->
+      <!-- Responsive 8-Button Grid -->
+      <div id="sosGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 1: SIGN -> TEXT & VOICE (LIVE CAMERA + 7 SIGNS)   -->
+    <!-- ========================================================= -->
+    <section id="panelCamera" class="tab-panel space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
-        <!-- Left Column (7 cols): Live Webcam + Hand Landmarks Overlay -->
+        <!-- Left Column (7 cols): Webcam + Skeleton + Finger HUD -->
         <div class="lg:col-span-7 space-y-4">
           <div class="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden shadow-2xl">
             <!-- Camera Top Bar -->
-            <div class="px-4 py-3 bg-slate-900/95 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div class="px-4 py-3 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
                 <span id="camStatusDot" class="h-2.5 w-2.5 rounded-full bg-slate-500"></span>
                 <span id="camStatusText" class="text-xs sm:text-sm font-semibold text-slate-300" data-i18n="camReady">Camera Idle — Click Start</span>
               </div>
               <div class="flex items-center gap-2">
-                <button id="startCamBtn" onclick="startCamera()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold transition shadow-md shadow-indigo-600/25">
+                <button id="startCamBtn" onclick="startCamera()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition shadow-md shadow-emerald-600/25">
                   ▶ <span data-i18n="startCam">Start Camera</span>
                 </button>
-                <button id="stopCamBtn" onclick="stopCamera()" class="hidden px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-bold border border-slate-700 transition">
+                <button id="stopCamBtn" onclick="stopCamera()" class="hidden px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold transition">
                   ⏹ <span data-i18n="stopCam">Stop</span>
                 </button>
               </div>
@@ -273,269 +280,215 @@
               <video id="webcamVideo" class="hidden w-full h-full object-cover mirror-view" playsinline muted></video>
               <canvas id="handCanvas" class="w-full h-full object-cover mirror-view"></canvas>
 
-              <!-- Placeholder / Fallback Overlay when Camera is Off or Denied -->
+              <!-- Idle / Fallback Overlay -->
               <div id="cameraOverlay" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-slate-950/85">
-                <div class="h-16 w-16 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-3xl mb-3">
-                  ✋
-                </div>
+                <div class="h-14 w-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-3xl mb-3">✋</div>
                 <h3 id="overlayTitle" class="text-base sm:text-lg font-bold text-white mb-1" data-i18n="camOverlayTitle">
-                  Real-Time AI Hand Sign Recognition
+                  Zero-Overlap 7-Sign Emergency Hand Tracker
                 </h3>
                 <p id="overlayDesc" class="text-xs sm:text-sm text-slate-400 max-w-md mb-4" data-i18n="camOverlayDesc">
-                  Start your webcam to detect 30+ emergency & daily hand signs in real time. No camera? Use the Simulate Sign bar below!
+                  Works with Left or Right hand, Palm or Back facing camera. Start your camera or use the 7-Sign Simulator below.
                 </p>
-                <button onclick="startCamera()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shadow-lg shadow-indigo-600/30 transition">
-                  📷 <span data-i18n="enableCamBtn">Enable Camera & Start Tracking</span>
+                <button onclick="startCamera()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow-lg shadow-emerald-600/30 transition">
+                  📷 <span data-i18n="enableCamBtn">Enable Camera</span>
                 </button>
               </div>
 
-              <!-- Live Detection HUD Pill (Top Left inside Canvas) -->
+              <!-- Live Detection Pill (Top Left) -->
               <div id="liveHud" class="hidden absolute top-3 left-3 right-3 flex items-start justify-between pointer-events-none">
-                <div class="bg-slate-950/80 backdrop-blur-md border border-slate-700/80 rounded-xl px-3.5 py-2 shadow-xl max-w-[75%]">
+                <div class="bg-slate-950/85 backdrop-blur-md border border-slate-700 rounded-xl px-3.5 py-2 shadow-xl max-w-[75%]">
                   <div class="flex items-center gap-2">
-                    <span class="text-[10px] uppercase tracking-wider font-bold text-indigo-400" data-i18n="liveDetect">DETECTED</span>
-                    <span id="hudConfidence" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">0%</span>
+                    <span class="text-[10px] uppercase tracking-wider font-bold text-emerald-400" data-i18n="liveDetect">DETECTED</span>
+                    <span id="hudFrames" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">0/7</span>
                   </div>
                   <p id="hudSignEn" class="text-sm sm:text-base font-extrabold text-white truncate">—</p>
-                  <p id="hudSignHi" class="text-xs text-indigo-200 truncate">—</p>
-                </div>
-                <div class="bg-slate-950/80 backdrop-blur-md border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold text-slate-300">
-                  <span id="hudHandCount">0</span> ✋
+                  <p id="hudSignHi" class="text-xs text-emerald-300 truncate">—</p>
                 </div>
               </div>
 
-              <!-- Stability / Hold Progress Bar (Bottom inside Canvas) -->
-              <div class="absolute bottom-0 inset-x-0 bg-slate-950/75 backdrop-blur-sm px-4 py-2 border-t border-slate-800/70">
-                <div class="flex items-center justify-between text-[11px] font-semibold mb-1">
-                  <span class="text-slate-300" data-i18n="holdProgressLabel">Hold sign steady to lock in (0.7s)</span>
-                  <span id="holdPercentText" class="text-indigo-300 font-bold">0%</span>
-                </div>
-                <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-                  <div id="holdProgressBar" class="h-full w-0 bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 transition-all duration-75 rounded-full"></div>
+              <!-- Live 5-Pill Finger State HUD (Bottom of Canvas) -->
+              <div class="absolute bottom-0 inset-x-0 bg-slate-950/85 backdrop-blur-md px-3 py-2 border-t border-slate-800">
+                <div class="flex items-center justify-between gap-1.5">
+                  <span id="pillThumb" class="flex-1 text-center py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700 transition">Thumb</span>
+                  <span id="pillIndex" class="flex-1 text-center py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700 transition">Index</span>
+                  <span id="pillMiddle" class="flex-1 text-center py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700 transition">Middle</span>
+                  <span id="pillRing" class="flex-1 text-center py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700 transition">Ring</span>
+                  <span id="pillPinky" class="flex-1 text-center py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700 transition">Pinky</span>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Interactive "Simulate Sign" Quick-Test Bar (Fallback & Demo Mode) -->
+          <!-- 7-Sign Simulator (No Camera Needed) -->
           <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                  <span>🧪</span>
-                  <span data-i18n="simTitle">Simulate Sign (Quick Test — No Camera Needed)</span>
-                </h3>
-                <p class="text-xs text-slate-400" data-i18n="simDesc">Click any sign below to simulate live recognition, sentence building, and voice output.</p>
-              </div>
+            <div>
+              <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                <span>🧪</span>
+                <span data-i18n="simTitle">Simulate Sign (No Camera — Exact 7 Gestures)</span>
+              </h3>
+              <p class="text-xs text-slate-400" data-i18n="simDesc">Tap any of the 7 gestures to test Voice, Banner, History &amp; ntfy Alert.</p>
             </div>
-            <div id="simulateSignBar" class="flex flex-wrap gap-2 max-h-32 overflow-y-auto pr-1">
-              <!-- Populated dynamically by JS -->
+            <div id="simulateSignBar" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <!-- Populated dynamically with ONLY the 7 signs -->
             </div>
           </div>
         </div>
 
-        <!-- Right Column (5 cols): Live Result Card & Sentence Builder -->
+        <!-- Right Column (5 cols): Live Detected Sign Card + History Log -->
         <div class="lg:col-span-5 flex flex-col gap-4">
 
-          <!-- Currently Detected Sign Card -->
-          <div class="rounded-2xl bg-gradient-to-br from-slate-900 to-indigo-950/40 border border-slate-800 p-5 shadow-xl">
-            <div class="flex items-center justify-between mb-3">
-              <span class="text-xs font-bold uppercase tracking-wider text-indigo-400" data-i18n="currentSignTitle">Current Recognized Sign</span>
-              <span id="signCategoryBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-400">Ready</span>
+          <!-- Live Detected Sign Card -->
+          <div class="rounded-2xl bg-gradient-to-br from-slate-900 to-emerald-950/30 border border-slate-800 p-5 shadow-xl space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-400" data-i18n="currentSignTitle">Live Detected Sign</span>
+              <span id="detectedFingerBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700">Ready</span>
             </div>
 
             <div class="flex items-center gap-4">
-              <!-- Mini SVG Preview of Detected Sign -->
-              <div id="detectedSvgBox" class="h-20 w-20 shrink-0 rounded-2xl bg-slate-950/90 border border-slate-800 flex items-center justify-center p-2">
-                <span class="text-3xl opacity-40">🤟</span>
+              <div id="detectedSvgBox" class="h-20 w-20 shrink-0 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-center p-2">
+                <span class="text-3xl opacity-40">✋</span>
               </div>
               <div class="min-w-0 flex-1">
-                <h2 id="mainDetectedEn" class="text-xl sm:text-2xl font-extrabold text-white truncate" data-i18n="waitingSign">Waiting for sign...</h2>
-                <p id="mainDetectedHi" class="text-sm sm:text-base font-medium text-indigo-300 truncate mt-0.5">संकेत की प्रतीक्षा है...</p>
-                <div class="mt-2.5 flex items-center gap-2">
-                  <div class="flex-1 h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                    <div id="confidenceBar" class="h-full w-0 bg-emerald-400 rounded-full transition-all duration-150"></div>
-                  </div>
-                  <span id="confidenceText" class="text-xs font-bold text-slate-400">0%</span>
-                </div>
+                <h2 id="mainDetectedEn" class="text-xl sm:text-2xl font-extrabold text-white leading-tight" data-i18n="waitingSign">Waiting for sign...</h2>
+                <p id="mainDetectedHi" class="text-sm sm:text-base font-medium text-emerald-300 mt-0.5">संकेत की प्रतीक्षा है...</p>
               </div>
+            </div>
+
+            <!-- Speak & Send ntfy Action Buttons -->
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <button onclick="speakCurrentDetected()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs sm:text-sm font-bold transition shadow-md shadow-emerald-600/20">
+                🔊 <span data-i18n="speakBtn">Speak</span>
+              </button>
+              <button onclick="sendNtfyCurrentDetected()" class="py-2.5 px-3 rounded-xl bg-red-600 hover:bg-red-500 active:scale-95 text-white text-xs sm:text-sm font-bold transition shadow-md shadow-red-600/20">
+                🔔 <span data-i18n="sendNtfyBtn">Send ntfy</span>
+              </button>
             </div>
           </div>
 
-          <!-- Sentence Builder & Voice Output Panel -->
-          <div class="flex-1 rounded-2xl bg-slate-900 border border-slate-800 p-5 flex flex-col justify-between gap-4 shadow-xl">
+          <!-- Recent Detection History Log -->
+          <div class="flex-1 rounded-2xl bg-slate-900 border border-slate-800 p-5 flex flex-col justify-between gap-3 shadow-xl">
             <div class="space-y-3">
               <div class="flex items-center justify-between">
                 <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                  <span>💬</span>
-                  <span data-i18n="sentenceBuilderTitle">Live Sentence Transcript</span>
+                  <span>🕒</span>
+                  <span data-i18n="historyTitle">Recent Detection History</span>
                 </h3>
-                <span id="wordCountBadge" class="text-xs font-semibold text-slate-400">0 signs</span>
+                <button onclick="clearHistory()" class="text-xs font-bold text-rose-400 hover:text-rose-300 transition" data-i18n="clearBtn">Clear</button>
               </div>
 
-              <!-- Transcript Chips Box -->
-              <div id="transcriptBox" class="min-h-[130px] max-h-56 overflow-y-auto rounded-xl bg-slate-950 border border-slate-800 p-3.5 flex flex-wrap content-start gap-2">
-                <p id="emptyTranscriptMsg" class="text-xs sm:text-sm text-slate-500 italic" data-i18n="emptyTranscript">
-                  Confirmed signs will appear here to form a full sentence...
-                </p>
+              <div id="historyBox" class="min-h-[170px] max-h-64 overflow-y-auto rounded-xl bg-slate-950 border border-slate-800 p-3 space-y-2">
+                <p class="text-xs text-slate-500 italic" data-i18n="emptyHistory">Detected signs &amp; SOS alerts will appear here...</p>
               </div>
             </div>
 
-            <!-- Action Buttons -->
-            <div class="space-y-2.5">
-              <button onclick="speakFullSentence()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2">
-                <span>🔊</span>
-                <span data-i18n="speakSentenceBtn">Speak Full Sentence</span>
-              </button>
-
-              <div class="grid grid-cols-3 gap-2">
-                <button onclick="undoLastSign()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition">
-                  ↩ <span data-i18n="undoBtn">Undo</span>
-                </button>
-                <button onclick="copyTranscript()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition">
-                  📋 <span data-i18n="copyBtn">Copy</span>
-                </button>
-                <button onclick="clearTranscript()" class="py-2.5 px-3 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 text-xs font-bold border border-rose-800/60 transition">
-                  🗑 <span data-i18n="clearBtn">Clear</span>
-                </button>
-              </div>
-            </div>
+            <button onclick="copyHistory()" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition">
+              📋 <span data-i18n="copyHistoryBtn">Copy History Transcript</span>
+            </button>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ========================================================= -->
-    <!-- TAB 2: TEXT & VOICE -> SIGN LANGUAGE (BIDIRECTIONAL)      -->
+    <!-- SECTION 2: VOICE / TEXT -> SIGN VISUALIZER                -->
     <!-- ========================================================= -->
     <section id="panelReverse" class="hidden tab-panel space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
-        <!-- Left Column (5 cols): Speech & Text Input Panel -->
+        <!-- Left Column (5 cols): Speech & Text Input -->
         <div class="lg:col-span-5 space-y-4">
           <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4 shadow-xl">
             <div class="flex items-center justify-between">
               <h2 class="text-base font-extrabold text-white flex items-center gap-2">
                 <span>🎙️</span>
-                <span data-i18n="reverseInputTitle">Speak or Type to Translate</span>
+                <span data-i18n="reverseInputTitle">Speak or Type to Convert</span>
               </h2>
-              <span id="speechLangTag" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                en-US
+              <span id="speechLangTag" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                en-IN
               </span>
             </div>
 
-            <!-- Textarea -->
-            <div class="relative">
-              <textarea id="reverseInput" rows="4"
-                class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 outline-none p-3.5 text-sm sm:text-base text-white placeholder-slate-500 resize-none transition"
-                placeholder="Type in English or Hindi (e.g., 'Hello I need water please' or 'मुझे मदद चाहिए')..."></textarea>
-            </div>
+            <textarea id="reverseInput" rows="4"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/25 outline-none p-3.5 text-sm sm:text-base text-white placeholder-slate-500 resize-none transition"
+              placeholder="Type or speak a defined command (e.g., 'I need help', 'paani', 'dawai', 'khana', 'kapde')..."></textarea>
 
-            <!-- Voice Mic & Translate Buttons -->
             <div class="flex items-center gap-2.5">
-              <button id="micBtn" onclick="toggleSpeechRecognition()" class="relative flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-sm transition flex items-center justify-center gap-2">
-                <span id="micIcon">🎤</span>
+              <button id="micBtn" onclick="toggleSpeechRecognition()" class="flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+                <span>🎤</span>
                 <span id="micBtnText" data-i18n="startMicBtn">Speak (Mic)</span>
               </button>
-              <button onclick="translateTextToSign()" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2">
-                <span>🤟</span>
+              <button onclick="translateTextToSign()" class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2">
+                <span>✋</span>
                 <span data-i18n="translateBtn">Convert to Sign</span>
               </button>
             </div>
 
-            <!-- Mic Status Notice -->
-            <p id="micStatusNote" class="text-xs text-slate-400">
-              Tip: Unknown words automatically use A–Z ASL fingerspelling.
+            <p class="text-xs text-slate-400" data-i18n="reverseTip">
+              Strictly converts ONLY defined emergency signs (English, Hindi &amp; Hinglish). No letter-by-letter spelling.
             </p>
-
-            <!-- Quick Example Prompts -->
-            <div class="pt-2 border-t border-slate-800 space-y-2">
-              <p class="text-xs font-bold uppercase tracking-wider text-slate-400" data-i18n="quickExamples">Quick Examples</p>
-              <div class="flex flex-wrap gap-2">
-                <button onclick="useSamplePhrase('Hello I need water please')" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-indigo-600/30 border border-slate-700 text-xs font-medium text-slate-200 transition">
-                  Hello, I need water please
-                </button>
-                <button onclick="useSamplePhrase('Emergency I need help doctor')" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-red-600/30 border border-slate-700 text-xs font-medium text-slate-200 transition">
-                  Emergency! I need help, doctor
-                </button>
-                <button onclick="useSamplePhrase('मुझे पानी चाहिए धन्यवाद')" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-indigo-600/30 border border-slate-700 text-xs font-medium text-slate-200 transition">
-                  मुझे पानी चाहिए धन्यवाद
-                </button>
-                <button onclick="useSamplePhrase('Thank you friend I love you')" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-indigo-600/30 border border-slate-700 text-xs font-medium text-slate-200 transition">
-                  Thank you friend, I love you
-                </button>
-              </div>
-            </div>
           </div>
         </div>
 
-        <!-- Right Column (7 cols): Animated Sign Avatar Stage & Timeline -->
+        <!-- Right Column (7 cols): Animated Sign Visualizer & Playback -->
         <div class="lg:col-span-7 space-y-4">
           <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 shadow-xl space-y-4">
-            <!-- Stage Header -->
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span class="h-2.5 w-2.5 rounded-full bg-cyan-400"></span>
-                <h3 class="text-sm font-bold text-white" data-i18n="stageTitle">Animated Sign Visualizer</h3>
+                <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+                <h3 class="text-sm font-bold text-white" data-i18n="stageTitle">Animated Hand-Sign Player</h3>
               </div>
               <div class="flex items-center gap-2">
-                <span id="stageModeBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                  Ready
-                </span>
+                <span id="stageModeBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">Ready</span>
                 <span id="stageStepCounter" class="text-xs font-bold text-slate-400">0 / 0</span>
               </div>
             </div>
 
-            <!-- Main Avatar Display Stage -->
-            <div class="relative rounded-2xl bg-gradient-to-b from-slate-950 via-slate-950 to-indigo-950/40 border border-slate-800 min-h-[290px] flex flex-col items-center justify-center p-6 text-center overflow-hidden">
-              <!-- Decorative Subtle Grid -->
-              <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#6366f1 1px, transparent 1px); background-size: 20px 20px;"></div>
-
-              <!-- Dynamic SVG Hand Container -->
-              <div id="avatarStageSvg" class="relative z-10 w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center">
-                <!-- Default Hand SVG rendered on load -->
-              </div>
-
-              <!-- Active Word / Letter Caption -->
+            <!-- Avatar Stage -->
+            <div class="relative rounded-2xl bg-gradient-to-b from-slate-950 via-slate-950 to-emerald-950/25 border border-slate-800 min-h-[270px] flex flex-col items-center justify-center p-6 text-center overflow-hidden">
+              <div id="avatarStageSvg" class="relative z-10 w-44 h-44 flex items-center justify-center"></div>
               <div class="relative z-10 mt-3 space-y-1">
                 <h2 id="avatarMainLabel" class="text-xl sm:text-2xl font-extrabold text-white">Ready to Sign</h2>
-                <p id="avatarSubLabel" class="text-sm font-medium text-indigo-300">Type or speak a sentence to start</p>
+                <p id="avatarSubLabel" class="text-sm font-medium text-emerald-300">Type, speak, or tap any SOS button above</p>
+                <p id="avatarPoseTip" class="text-xs text-slate-400 max-w-md mx-auto pt-1"></p>
+              </div>
+              <!-- Unmatched Fallback Chips Container -->
+              <div id="noMatchChipsBox" class="hidden relative z-10 mt-4 w-full max-w-lg">
+                <p class="text-xs font-semibold text-amber-300 mb-2" data-i18n="noMatchHint">Tap a defined sign below to play:</p>
+                <div id="definedSignChips" class="flex flex-wrap items-center justify-center gap-2"></div>
+              </div>
+            </div>
+
+            <!-- Avatar Stage -->
+            <div class="relative rounded-2xl bg-gradient-to-b from-slate-950 via-slate-950 to-emerald-950/25 border border-slate-800 min-h-[270px] flex flex-col items-center justify-center p-6 text-center overflow-hidden">
+              <div id="avatarStageSvg" class="relative z-10 w-44 h-44 flex items-center justify-center"></div>
+              <div class="relative z-10 mt-3 space-y-1">
+                <h2 id="avatarMainLabel" class="text-xl sm:text-2xl font-extrabold text-white">Ready to Sign</h2>
+                <p id="avatarSubLabel" class="text-sm font-medium text-emerald-300">Type, speak, or tap any SOS button above</p>
                 <p id="avatarPoseTip" class="text-xs text-slate-400 max-w-md mx-auto pt-1"></p>
               </div>
             </div>
 
-            <!-- Playback Controls Bar -->
-            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-950/80 border border-slate-800 rounded-xl p-3">
+            <!-- Playback Controls -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-950 border border-slate-800 rounded-xl p-3">
               <div class="flex items-center gap-1.5">
-                <button onclick="stepReverse(-1)" class="p-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition" title="Previous">
-                  ⏮
-                </button>
-                <button id="playPauseBtn" onclick="toggleReversePlay()" class="px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition shadow">
+                <button onclick="stepReverse(-1)" class="p-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">⏮</button>
+                <button id="playPauseBtn" onclick="toggleReversePlay()" class="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow">
                   ▶ <span data-i18n="playBtn">Play</span>
                 </button>
-                <button onclick="stepReverse(1)" class="p-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition" title="Next">
-                  ⏭
-                </button>
-                <button id="loopBtn" onclick="toggleReverseLoop()" class="px-3 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition">
-                  🔁 <span data-i18n="loopBtn">Loop</span>
-                </button>
+                <button onclick="stepReverse(1)" class="p-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">⏭</button>
               </div>
 
-              <!-- Speed Slider -->
               <div class="flex items-center gap-2 text-xs font-semibold text-slate-300">
                 <span data-i18n="speedLabel">Speed:</span>
                 <input id="speedSlider" type="range" min="0.5" max="2.0" step="0.25" value="1.0" oninput="updatePlaybackSpeed(this.value)"
-                  class="w-24 accent-indigo-500 cursor-pointer" />
-                <span id="speedValue" class="w-9 text-indigo-300 font-bold">1.0x</span>
+                  class="w-24 accent-emerald-500 cursor-pointer" />
+                <span id="speedValue" class="w-9 text-emerald-300 font-bold">1.0x</span>
               </div>
             </div>
 
-            <!-- Token Sequence Timeline -->
-            <div class="space-y-2">
-              <p class="text-xs font-bold uppercase tracking-wider text-slate-400" data-i18n="timelineTitle">Sign Sequence Timeline</p>
-              <div id="signTimeline" class="flex flex-wrap gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 min-h-[56px]">
-                <span class="text-xs text-slate-500 italic" data-i18n="emptyTimeline">Sequence tokens will appear here...</span>
-              </div>
+            <!-- Sequence Timeline -->
+            <div id="signTimeline" class="flex flex-wrap gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 min-h-[52px]">
+              <span class="text-xs text-slate-500 italic" data-i18n="emptyTimeline">Sign sequence tokens will appear here...</span>
             </div>
           </div>
         </div>
@@ -543,45 +496,34 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- TAB 3: 30-SIGN VISUAL DICTIONARY & PRACTICE GUIDE         -->
+    <!-- SECTION 3: SIGN GUIDE (EXACT 7 NON-OVERLAPPING SIGNS)     -->
     <!-- ========================================================= -->
-    <section id="panelDictionary" class="hidden tab-panel space-y-5">
-      <!-- Search & Filter Bar -->
-      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-        <div class="relative flex-1">
-          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
-          <input id="dictSearch" type="text" oninput="renderDictionary()"
-            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 outline-none text-sm text-white placeholder-slate-500"
-            placeholder="Search 30 signs in English or Hindi (e.g., water, पानी, help, doctor)..." />
+    <section id="panelGuide" class="hidden tab-panel space-y-4">
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-white" data-i18n="guideTitle">
+            7 Exact Non-Overlapping Emergency Finger Signs
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400" data-i18n="guideSub">
+            Works with Left or Right hand, Palm or Back facing camera. Zero overlapping commands.
+          </p>
         </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="setDictFilter('all')" data-filter="all" class="dict-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold transition bg-indigo-600 text-white">
-            <span data-i18n="filterAll">All (30)</span>
-          </button>
-          <button onclick="setDictFilter('emergency')" data-filter="emergency" class="dict-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold transition bg-slate-800 text-slate-300 hover:bg-slate-700">
-            🚨 <span data-i18n="filterEmergency">Emergency</span>
-          </button>
-          <button onclick="setDictFilter('daily')" data-filter="daily" class="dict-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold transition bg-slate-800 text-slate-300 hover:bg-slate-700">
-            ☀️ <span data-i18n="filterDaily">Daily</span>
-          </button>
-          <button onclick="setDictFilter('response')" data-filter="response" class="dict-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold transition bg-slate-800 text-slate-300 hover:bg-slate-700">
-            💬 <span data-i18n="filterResponse">Responses</span>
-          </button>
-        </div>
+        <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+          7 / 7 Exclusive
+        </span>
       </div>
 
-      <!-- Dictionary Cards Grid -->
-      <div id="dictionaryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <!-- Populated dynamically by JS -->
+      <!-- 7-Card Grid -->
+      <div id="guideGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated dynamically with ONLY the 7 signs -->
       </div>
     </section>
 
   </main>
 
-  <!-- Subtle Footer -->
+  <!-- Clean Footer (No external hosting or deployment branding) -->
   <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-6 mt-4 border-t border-slate-900 text-center text-xs text-slate-500">
-    SignBridge AI • On-Device MediaPipe Hand Tracking + Web Speech API • Privacy-First (No video leaves your browser)
+    SignBridge AI • On-Device Hand Tracking • Web Speech API • ntfy.sh Emergency Alerts
   </footer>
 
   <!-- ========================================================= -->
@@ -589,506 +531,297 @@
   <!-- ========================================================= -->
   <script>
     /*************************************************************************
-     * 1. INTERNATIONALIZATION (ENGLISH + HINDI UI STRINGS)
+     * 1. INTERNATIONALIZATION (EN / हिंदी)
      *************************************************************************/
     const I18N = {
       en: {
-        appSubtitle: 'Bidirectional Sign Language Translator',
+        appSubtitle: 'Bidirectional Sign Language & Emergency SOS',
         voiceLabel: 'Voice',
         tabCamera: 'Sign → Text & Voice',
-        tabReverse: 'Text / Voice → Sign',
-        tabDict: '30-Sign Guide',
-        sosActive: 'EMERGENCY ALERT BROADCAST',
-        sosStripTitle: 'Emergency Quick-SOS (1-Tap Voice Alert)',
-        sosHelp: 'I need help',
-        sosWater: 'I need water',
-        sosAmbulance: 'Call Ambulance',
-        sosPain: 'I am in pain',
+        tabReverse: 'Voice / Text → Sign',
+        tabGuide: 'Sign Guide (7)',
+        sosActive: 'EMERGENCY ALERT ACTIVE',
+        sosBarTitle: 'Quick-SOS Emergency Tap Alerts (8 Commands)',
+        sosBarHint: '1-Tap: Voice + Banner + ntfy Alert',
+        ntfyModalTitle: 'ntfy.sh Push Notifications',
+        ntfyModalSub: 'Instant alerts to your ntfy mobile app',
+        ntfyEnableLabel: 'Enable ntfy Push Alerts',
+        ntfyEnableDesc: 'Auto-send on SOS tap & camera sign detection',
+        ntfyTopicLabel: 'ntfy Topic Name',
+        ntfyTopicHint: 'Subscribe to this exact topic in the ntfy Android/iOS app to receive urgent alerts.',
+        ntfyTestBtn: 'Send Test Notification',
+        doneBtn: 'Done',
         camReady: 'Camera Idle — Click Start',
         startCam: 'Start Camera',
         stopCam: 'Stop',
-        camOverlayTitle: 'Real-Time AI Hand Sign Recognition',
-        camOverlayDesc: 'Start your webcam to detect 30+ emergency & daily hand signs in real time. No camera? Use the Simulate Sign bar below!',
-        enableCamBtn: 'Enable Camera & Start Tracking',
+        camOverlayTitle: 'Zero-Overlap 7-Sign Emergency Hand Tracker',
+        camOverlayDesc: 'Works with Left or Right hand, Palm or Back facing camera. Start your camera or use the 7-Sign Simulator below.',
+        enableCamBtn: 'Enable Camera',
         liveDetect: 'DETECTED',
-        holdProgressLabel: 'Hold sign steady to lock in (0.7s)',
-        simTitle: 'Simulate Sign (Quick Test — No Camera Needed)',
-        simDesc: 'Click any sign below to simulate live recognition, sentence building, and voice output.',
-        currentSignTitle: 'Current Recognized Sign',
+        simTitle: 'Simulate Sign (No Camera — Exact 7 Gestures)',
+        simDesc: 'Tap any of the 7 gestures to test Voice, Banner, History & ntfy Alert.',
+        currentSignTitle: 'Live Detected Sign',
         waitingSign: 'Waiting for sign...',
-        sentenceBuilderTitle: 'Live Sentence Transcript',
-        emptyTranscript: 'Confirmed signs will appear here to form a full sentence...',
-        speakSentenceBtn: 'Speak Full Sentence',
-        undoBtn: 'Undo',
-        copyBtn: 'Copy',
+        speakBtn: 'Speak',
+        sendNtfyBtn: 'Send ntfy',
+        historyTitle: 'Recent Detection History',
         clearBtn: 'Clear',
-        reverseInputTitle: 'Speak or Type to Translate',
+        emptyHistory: 'Detected signs & SOS alerts will appear here...',
+        copyHistoryBtn: 'Copy History Transcript',
+        reverseInputTitle: 'Speak or Type to Convert',
         startMicBtn: 'Speak (Mic)',
         stopMicBtn: 'Listening...',
         translateBtn: 'Convert to Sign',
-        quickExamples: 'Quick Examples',
-        stageTitle: 'Animated Sign Visualizer',
+        reverseTip: 'Strictly converts ONLY defined emergency signs (English, Hindi & Hinglish). No letter-by-letter spelling.',
+        noMatchTitle: 'No defined sign matched',
+        noMatchSub: 'Please speak or type one of the defined commands',
+        noMatchHint: 'Tap a defined sign below to play:',
+        playSignBtn: 'Play Sign',
+        stageTitle: 'Animated Hand-Sign Player',
         playBtn: 'Play',
         pauseBtn: 'Pause',
-        loopBtn: 'Loop',
         speedLabel: 'Speed:',
-        timelineTitle: 'Sign Sequence Timeline',
-        emptyTimeline: 'Sequence tokens will appear here...',
-        filterAll: 'All (30)',
-        filterEmergency: 'Emergency',
-        filterDaily: 'Daily',
-        filterResponse: 'Responses',
+        emptyTimeline: 'Sign sequence tokens will appear here...',
+        guideTitle: '7 Exact Non-Overlapping Emergency Finger Signs',
+        guideSub: 'Works with Left or Right hand, Palm or Back facing camera. Zero overlapping commands.'
       },
       hi: {
-        appSubtitle: 'बाय-डायरेक्शनल साइन लैंग्वेज ट्रांसलेटर',
+        appSubtitle: 'बाय-डायरेक्शनल साइन लैंग्वेज और इमरजेंसी SOS',
         voiceLabel: 'आवाज़',
-        tabCamera: 'साइन → टेक्स्ट और आवाज़',
+        tabCamera: 'साइन → टेक्स्ट व आवाज़',
         tabReverse: 'बोलें / लिखें → साइन',
-        tabDict: '30-साइन गाइड',
-        sosActive: 'आपातकालीन अलर्ट प्रसारण',
-        sosStripTitle: 'इमरजेंसी क्विक-SOS (1-टैप वॉइस अलर्ट)',
-        sosHelp: 'मुझे मदद चाहिए',
-        sosWater: 'मुझे पानी चाहिए',
-        sosAmbulance: 'एम्बुलेंस बुलाएँ',
-        sosPain: 'मुझे दर्द हो रहा है',
+        tabGuide: 'साइन गाइड (7)',
+        sosActive: 'आपातकालीन अलर्ट सक्रिय',
+        sosBarTitle: 'क्विक-SOS इमरजेंसी टैप अलर्ट (8 कमांड)',
+        sosBarHint: '1-टैप: आवाज़ + बैनर + ntfy अलर्ट',
+        ntfyModalTitle: 'ntfy.sh पुश नोटिफिकेशन',
+        ntfyModalSub: 'आपके ntfy मोबाइल ऐप पर तुरंत अलर्ट',
+        ntfyEnableLabel: 'ntfy पुश अलर्ट चालू करें',
+        ntfyEnableDesc: 'SOS टैप और कैमरा साइन पहचानने पर ऑटो-अलर्ट',
+        ntfyTopicLabel: 'ntfy टॉपिक का नाम',
+        ntfyTopicHint: 'अलर्ट पाने के लिए ntfy Android/iOS ऐप में यही टॉपिक सब्सक्राइब करें।',
+        ntfyTestBtn: 'टेस्ट नोटिफिकेशन भेजें',
+        doneBtn: 'बंद करें',
         camReady: 'कैमरा बंद है — स्टार्ट पर क्लिक करें',
         startCam: 'कैमरा शुरू करें',
         stopCam: 'रोकें',
-        camOverlayTitle: 'रियल-टाइम AI हैंड साइन पहचान',
-        camOverlayDesc: '30+ इमरजेंसी और दैनिक साइन पहचानने के लिए वेबकैम चालू करें। कैमरा न होने पर नीचे "सिमुलेट साइन" बार से टेस्ट करें!',
-        enableCamBtn: 'कैमरा चालू करें और ट्रैक करें',
+        camOverlayTitle: 'ज़ीरो-ओवरलैप 7-साइन इमरजेंसी हैंड ट्रैकर',
+        camOverlayDesc: 'बाएँ या दाएँ हाथ, हथेली या पीछे किसी भी तरफ से काम करता है। कैमरा शुरू करें या नीचे सिमुलेटर से टेस्ट करें।',
+        enableCamBtn: 'कैमरा चालू करें',
         liveDetect: 'पहचाना गया',
-        holdProgressLabel: 'कन्फर्म करने के लिए साइन 0.7 सेकंड स्थिर रखें',
-        simTitle: 'सिमुलेट साइन (बिना कैमरे के तुरंत टेस्ट करें)',
-        simDesc: 'किसी भी साइन पर क्लिक करके लाइव डिटेक्शन, वाक्य निर्माण और वॉइस आउटपुट टेस्ट करें।',
-        currentSignTitle: 'वर्तमान पहचाना गया साइन',
+        simTitle: 'सिमुलेट साइन (बिना कैमरे के — सटीक 7 संकेत)',
+        simDesc: 'आवाज़, बैनर, हिस्ट्री और ntfy अलर्ट टेस्ट करने के लिए किसी भी संकेत पर टैप करें।',
+        currentSignTitle: 'लाइव पहचाना गया साइन',
         waitingSign: 'संकेत की प्रतीक्षा है...',
-        sentenceBuilderTitle: 'लाइव वाक्य ट्रांसक्रिप्ट',
-        emptyTranscript: 'कन्फर्म किए गए साइन यहाँ जुड़कर पूरा वाक्य बनाएंगे...',
-        speakSentenceBtn: 'पूरा वाक्य बोलकर सुनाएँ',
-        undoBtn: 'पूर्ववत',
-        copyBtn: 'कॉपी',
+        speakBtn: 'बोलें',
+        sendNtfyBtn: 'ntfy भेजें',
+        historyTitle: 'हाल की पहचान हिस्ट्री',
         clearBtn: 'साफ़ करें',
+        emptyHistory: 'पहचाने गए साइन और SOS अलर्ट यहाँ दिखेंगे...',
+        copyHistoryBtn: 'हिस्ट्री कॉपी करें',
         reverseInputTitle: 'साइन में बदलने के लिए बोलें या लिखें',
         startMicBtn: 'बोलें (माइक)',
         stopMicBtn: 'सुन रहा है...',
         translateBtn: 'साइन में बदलें',
-        quickExamples: 'त्वरित उदाहरण',
-        stageTitle: 'एनिमेटेड साइन विज़ुअलाइज़र',
+        reverseTip: 'केवल डिफाइंड इमरजेंसी साइन्स (English, हिंदी और Hinglish) ही कन्वर्ट होते हैं।',
+        noMatchTitle: 'कोई डिफाइंड साइन नहीं मिला',
+        noMatchSub: 'कृपया नीचे दिए गए डिफाइंड कमांड में से कोई एक बोलें या लिखें',
+        noMatchHint: 'प्ले करने के लिए किसी डिफाइंड साइन पर टैप करें:',
+        playSignBtn: 'साइन देखें',
+        stageTitle: 'एनिमेटेड हैंड-साइन प्लेयर',
         playBtn: 'चलाएँ',
         pauseBtn: 'रोकें',
-        loopBtn: 'लूप',
         speedLabel: 'गति:',
-        timelineTitle: 'साइन अनुक्रम टाइमलाइन',
-        emptyTimeline: 'साइन के टोकन यहाँ दिखाई देंगे...',
-        filterAll: 'सभी (30)',
-        filterEmergency: 'आपातकालीन',
-        filterDaily: 'दैनिक',
-        filterResponse: 'उत्तर / भाव',
+        emptyTimeline: 'साइन अनुक्रम यहाँ दिखाई देगा...',
+        guideTitle: '7 सटीक नॉन-ओवरलैपिंग इमरजेंसी फिंगर साइन',
+        guideSub: 'बाएँ या दाएँ हाथ, आगे या पीछे किसी भी तरफ से काम करता है। कोई ओवरलैपिंग नहीं।'
       }
     };
 
     /*************************************************************************
-     * 2. COMPREHENSIVE 30-SIGN DICTIONARY DATABASE
-     * Each sign defines: English/Hindi phrases, category, keywords for reverse
-     * matching, camera pose instructions, motion type, and SVG finger pose.
+     * 2. EXACT 8 QUICK-SOS EMERGENCY BUTTONS (PERSISTENT ACROSS ALL TABS)
      *************************************************************************/
-    const SIGNS_DB = [
+    const SOS_BUTTONS = [
+      { id: 'sos_help',      signId: 'help',     icon: '🆘', en: 'I need help',              hi: 'मुझे मदद चाहिए',          color: 'bg-red-600 hover:bg-red-500 border-red-400/50' },
+      { id: 'sos_food',      signId: 'food',     icon: '🍽️', en: 'I need food',              hi: 'मुझे खाना चाहिए',         color: 'bg-orange-600 hover:bg-orange-500 border-orange-400/50' },
+      { id: 'sos_toilet',    signId: 'toilet',   icon: '🚻', en: 'Take me to toilet',        hi: 'मुझे टॉयलेट ले चलें',     color: 'bg-sky-600 hover:bg-sky-500 border-sky-400/50' },
+      { id: 'sos_pain',      signId: 'pain',     icon: '😣', en: 'I am in pain',             hi: 'मुझे दर्द हो रहा है',     color: 'bg-rose-700 hover:bg-rose-600 border-rose-400/50' },
+      { id: 'sos_please',    signId: 'help',     icon: '🙏', en: 'Please help me',           hi: 'कृपया मेरी मदद करें',     color: 'bg-red-700 hover:bg-red-600 border-red-400/50' },
+      { id: 'sos_ambulance', signId: 'call',     icon: '🚑', en: 'Call ambulance',           hi: 'एम्बुलेंस बुलाएं',        color: 'bg-amber-600 hover:bg-amber-500 border-amber-400/50' },
+      { id: 'sos_medicine',  signId: 'medicine', icon: '💊', en: 'Please give me medicine',  hi: 'कृपया मुझे दवाई दें',     color: 'bg-emerald-600 hover:bg-emerald-500 border-emerald-400/50' },
+      { id: 'sos_cloth',     signId: 'cloth',    icon: '👕', en: 'Change my cloth',          hi: 'मेरे कपड़े बदल दें',       color: 'bg-indigo-600 hover:bg-indigo-500 border-indigo-400/50' }
+    ];
+
+    /*************************************************************************
+     * 3. EXACT 7 MUTUALLY EXCLUSIVE NON-OVERLAPPING EMERGENCY FINGER SIGNS
+     *************************************************************************/
+    const EXACT_7_SIGNS = [
       {
         id: 'help',
+        combo: '5 Fingers Straight',
+        comboHi: '5 उंगलियां सीधी',
+        bits: [1, 1, 1, 1, 1],
         en: 'I need help',
         hi: 'मुझे मदद चाहिए',
-        category: 'emergency',
-        keywords: ['i need help', 'need help', 'help', 'help me', 'save me', 'sos', 'मदद', 'बचाओ', 'मुझे मदद चाहिए', 'सहायता'],
-        poseEn: 'Raise open palm HIGH in the upper part of the camera frame with fingers spread.',
-        poseHi: 'अपनी खुली हथेली को उंगलियां फैलाकर कैमरे के ऊपरी हिस्से में ऊँचा उठाएँ।',
+        keywords: ['i need help', 'please help me', 'please help', 'need help', 'help', 'madad', 'bachao', 'sahayata', 'मदद', 'बचाओ', 'सहायता', 'मुझे मदद चाहिए', 'कृपया मेरी मदद करें'],
+        poseEn: 'Hold all 5 fingers straight (Left or Right hand, Palm or Back).',
+        poseHi: 'सभी 5 उंगलियां सीधी रखें (बायाँ/दायाँ हाथ, आगे या पीछे)।',
         motion: 'pulse',
         pose: { thumb: 'up', index: 'up', middle: 'up', ring: 'up', pinky: 'up', spread: true, tilt: 0 }
       },
       {
+        id: 'pain',
+        combo: '4 Fingers Up (Thumb Folded)',
+        comboHi: '4 उंगलियां ऊपर (अंगूठा बंद)',
+        bits: [0, 1, 1, 1, 1],
+        en: 'I am in pain',
+        hi: 'मुझे दर्द हो रहा है',
+        keywords: ['i am in pain', 'pain', 'dard', 'hurt', 'chot', 'दर्द', 'चोट', 'मुझे दर्द हो रहा है'],
+        poseEn: 'Hold Index, Middle, Ring, and Pinky UP; fold Thumb inward.',
+        poseHi: 'अंगूठा अंदर मोड़ें और बाकी 4 उंगलियां ऊपर रखें।',
+        motion: 'pulse',
+        pose: { thumb: 'curled', index: 'up', middle: 'up', ring: 'up', pinky: 'up', spread: false, tilt: 0 }
+      },
+      {
         id: 'water',
+        combo: '3 Continuous Fingers Up',
+        comboHi: '3 लगातार उंगलियां ऊपर',
+        bits: [0, 1, 1, 1, 0],
         en: 'I need water',
         hi: 'मुझे पानी चाहिए',
-        category: 'emergency',
-        keywords: ['i need water', 'need water', 'water', 'thirsty', 'पानी', 'मुझे पानी चाहिए', 'प्यास', 'जल'],
-        poseEn: 'W-Sign: Hold Index, Middle, and Ring fingers UP; tuck Thumb and Pinky.',
-        poseHi: 'W-साइन: तर्जनी, मध्यमा और अनामिका (3 उंगलियां) ऊपर रखें; अंगूठा और छोटी उंगली मोड़ें।',
+        keywords: ['i need water', 'need water', 'water', 'paani', 'pani', 'pyaas', 'thirsty', 'drink', 'पानी', 'प्यास', 'मुझे पानी चाहिए'],
+        poseEn: 'Hold 3 continuous fingers UP (Index+Middle+Ring or Middle+Ring+Pinky).',
+        poseHi: 'कोई भी 3 लगातार उंगलियां ऊपर रखें (तर्जनी+मध्यमा+अनामिका या मध्यमा+अनामिका+छोटी)।',
         motion: 'nod',
         pose: { thumb: 'curled', index: 'up', middle: 'up', ring: 'up', pinky: 'curled', spread: true, tilt: 0 }
       },
       {
-        id: 'emergency',
-        en: 'Emergency / Call 911',
-        hi: 'आपातकाल / 911 कॉल करें',
-        category: 'emergency',
-        keywords: ['emergency', 'call 911', '911', 'ambulance', 'police', 'urgent', 'आपातकाल', 'इमरजेंसी', 'एम्बुलेंस', 'पुलिस'],
-        poseEn: 'Shaka / Phone Sign upright: Extend Thumb and Pinky; curl middle 3 fingers.',
-        poseHi: 'फोन साइन (सीधा): अंगूठा और छोटी उंगली फैलाएँ, बीच की 3 उंगलियां बंद रखें।',
-        motion: 'pulse',
-        pose: { thumb: 'up', index: 'curled', middle: 'curled', ring: 'curled', pinky: 'up', spread: true, tilt: -15 }
+        id: 'toilet',
+        combo: '2 Continuous Fingers Up',
+        comboHi: '2 लगातार उंगलियां ऊपर',
+        bits: [0, 1, 1, 0, 0],
+        en: 'Please take me to toilet',
+        hi: 'कृपया मुझे टॉयलेट ले चलें',
+        keywords: ['please take me to toilet', 'take me to toilet', 'toilet', 'washroom', 'bathroom', 'pee', 'restroom', 'टॉयलेट', 'बाथरूम', 'मुझे टॉयलेट ले चलें', 'कृपया मुझे टॉयलेट ले चलें'],
+        poseEn: 'Hold Index and Middle fingers UP; fold Thumb, Ring, and Pinky.',
+        poseHi: 'तर्जनी और मध्यमा (2 उंगलियां) ऊपर रखें; बाकी बंद करें।',
+        motion: 'nod',
+        pose: { thumb: 'curled', index: 'up', middle: 'up', ring: 'curled', pinky: 'curled', spread: true, tilt: 0 }
       },
       {
-        id: 'yes',
-        en: 'Yes / OK',
-        hi: 'हाँ / ठीक है',
-        category: 'response',
-        keywords: ['yes', 'yeah', 'yep', 'ok', 'okay', 'agree', 'sure', 'हाँ', 'हा', 'जी', 'ठीक'],
-        poseEn: 'Thumbs Up: Make a fist with only your Thumb pointing straight UP.',
-        poseHi: 'थम्स अप: मुट्ठी बंद करें और केवल अंगूठा ऊपर की ओर रखें।',
+        id: 'medicine',
+        combo: '1 Finger Up (Index Only)',
+        comboHi: '1 उंगली ऊपर (केवल तर्जनी)',
+        bits: [0, 1, 0, 0, 0],
+        en: 'I need medicine',
+        hi: 'मुझे दवाई चाहिए',
+        keywords: ['i need medicine', 'please give me medicine', 'medicine', 'dawai', 'dawa', 'dava', 'tablet', 'goli', 'doctor', 'meds', 'दवाई', 'दवा', 'गोली', 'डॉक्टर', 'मुझे दवाई चाहिए', 'कृपया मुझे दवाई दें'],
+        poseEn: 'Hold ONLY your Index finger UP; fold all other fingers and thumb.',
+        poseHi: 'केवल 1 उंगली (तर्जनी) ऊपर रखें; बाकी सभी उंगलियां और अंगूठा बंद रखें।',
+        motion: 'nod',
+        pose: { thumb: 'curled', index: 'up', middle: 'curled', ring: 'curled', pinky: 'curled', spread: false, tilt: 0 }
+      },
+      {
+        id: 'ok',
+        combo: 'Thumb Only',
+        comboHi: 'केवल अंगूठा',
+        bits: [1, 0, 0, 0, 0],
+        en: 'I am OK',
+        hi: 'मैं ठीक हूँ',
+        keywords: ['i am ok', 'ok', 'okay', 'theek', 'thik', 'fine', 'good', 'accha', 'ठीक', 'अच्छा', 'मैं ठीक हूँ'],
+        poseEn: 'Extend ONLY your Thumb (Left/Right, Palm/Back); fold all 4 fingers.',
+        poseHi: 'केवल अंगूठा बाहर रखें (बायाँ/दायाँ हाथ); बाकी चारों उंगलियां बंद करें।',
         motion: 'nod',
         pose: { thumb: 'up', index: 'curled', middle: 'curled', ring: 'curled', pinky: 'curled', spread: false, tilt: 0 }
       },
       {
-        id: 'no',
-        en: 'No / Bad',
-        hi: 'नहीं / खराब',
-        category: 'response',
-        keywords: ['no', 'nope', 'bad', 'never', 'wrong', 'dont', 'नहीं', 'ना', 'गलत', 'खराब'],
-        poseEn: 'Thumbs Down: Make a fist with your Thumb pointing straight DOWN.',
-        poseHi: 'थम्स डाउन: मुट्ठी बंद करें और अंगूठा नीचे की ओर रखें।',
+        id: 'call',
+        combo: 'Thumb + Little Finger',
+        comboHi: 'अंगूठा + छोटी उंगली',
+        bits: [1, 0, 0, 0, 1],
+        en: 'Please call',
+        hi: 'कृपया कॉल करें',
+        keywords: ['please call', 'call ambulance', 'ambulance', 'call', 'phone', 'ring', 'कॉल', 'फोन', 'एम्बुलेंस', 'कृपया कॉल करें', 'एम्बुलेंस बुलाएं'],
+        poseEn: 'Extend Thumb and Little Finger (Pinky); fold middle 3 fingers.',
+        poseHi: 'अंगूठा और छोटी उंगली खोलें; बीच की तीनों उंगलियां बंद रखें।',
         motion: 'shake',
-        pose: { thumb: 'up', index: 'curled', middle: 'curled', ring: 'curled', pinky: 'curled', spread: false, tilt: 180 }
-      },
-      {
-        id: 'stop',
-        en: 'Stop',
-        hi: 'रुकिए / बंद करें',
-        category: 'emergency',
-        keywords: ['stop', 'halt', 'freeze', 'enough', 'रुको', 'रुकिए', 'बंद'],
-        poseEn: 'Flat Palm: Hold all 5 fingers UP and pressed tightly together.',
-        poseHi: 'सीधी हथेली: सभी 5 उंगलियां सीधी ऊपर रखें और आपस में सटाकर रखें।',
-        motion: 'static',
-        pose: { thumb: 'up', index: 'up', middle: 'up', ring: 'up', pinky: 'up', spread: false, tilt: 0 }
-      },
-      {
-        id: 'hello',
-        en: 'Hello / Hi',
-        hi: 'नमस्ते / हेलो',
-        category: 'daily',
-        keywords: ['hello', 'hi', 'hey', 'greetings', 'namaste', 'नमस्ते', 'नमस्कार', 'हेलो', 'हाय'],
-        poseEn: 'Open Wave: Hold all 5 fingers UP and spread wide at chest level.',
-        poseHi: 'खुली हथेली: छाती के स्तर पर सभी 5 उंगलियां चौड़ी फैलाकर रखें।',
-        motion: 'wave',
-        pose: { thumb: 'up', index: 'up', middle: 'up', ring: 'up', pinky: 'up', spread: true, tilt: 0 }
-      },
-      {
-        id: 'thank_you',
-        en: 'Thank you',
-        hi: 'धन्यवाद / शुक्रिया',
-        category: 'daily',
-        keywords: ['thank you', 'thanks', 'thx', 'grateful', 'धन्यवाद', 'शुक्रिया', 'थैंक्यू'],
-        poseEn: 'Flat Open Hand tilted diagonally (~35°) with fingers together.',
-        poseHi: 'सभी उंगलियां मिलाकर खुली हथेली को थोड़ा तिरछा (~35°) रखें।',
-        motion: 'nod',
-        pose: { thumb: 'up', index: 'up', middle: 'up', ring: 'up', pinky: 'up', spread: false, tilt: 35 }
-      },
-      {
-        id: 'please',
-        en: 'Please',
-        hi: 'कृपया',
-        category: 'daily',
-        keywords: ['please', 'kindly', 'pls', 'कृपया', 'प्लीज'],
-        poseEn: 'Flat Open Hand held horizontally (sideways) across chest.',
-        poseHi: 'सभी 5 उंगलियां मिलाकर हथेली को आड़ा (हॉरिजॉन्टल) रखें।',
-        motion: 'circle',
-        pose: { thumb: 'up', index: 'up', middle: 'up', ring: 'up', pinky: 'up', spread: false, tilt: 85 }
-      },
-      {
-        id: 'love',
-        en: 'I love you',
-        hi: 'मैं तुमसे प्यार करता हूँ',
-        category: 'daily',
-        keywords: ['i love you', 'love you', 'love', 'प्यार', 'लव'],
-        poseEn: 'ASL ILY Sign: Extend Thumb, Index, and Pinky; curl Middle and Ring.',
-        poseHi: 'ILY साइन: अंगूठा, तर्जनी और छोटी उंगली ऊपर रखें; बीच की 2 उंगलियां बंद करें।',
-        motion: 'pulse',
-        pose: { thumb: 'up', index: 'up', middle: 'curled', ring: 'curled', pinky: 'up', spread: true, tilt: 0 }
-      },
-      {
-        id: 'peace',
-        en: 'Peace / Safe',
-        hi: 'शांति / सुरक्षित',
-        category: 'response',
-        keywords: ['peace', 'safe', 'victory', 'fine', 'alright', 'शांति', 'सुरक्षित', 'सेफ'],
-        poseEn: 'V-Sign: Hold Index and Middle fingers UP and spread apart.',
-        poseHi: 'V-साइन: तर्जनी और मध्यमा उंगली ऊपर उठाकर बीच में जगह (V आकार) रखें।',
-        motion: 'static',
-        pose: { thumb: 'curled', index: 'up', middle: 'up', ring: 'curled', pinky: 'curled', spread: true, tilt: 0 }
-      },
-      {
-        id: 'wait',
-        en: 'Wait / Hold on',
-        hi: 'रुकें / इंतज़ार करें',
-        category: 'response',
-        keywords: ['wait', 'hold on', 'moment', 'one second', 'इंतज़ार', 'ठहरो', 'वेट'],
-        poseEn: 'Point UP: Extend only your Index finger straight upward.',
-        poseHi: 'ऊपर इशारा: केवल अपनी तर्जनी उंगली (Index finger) सीधी ऊपर रखें।',
-        motion: 'static',
-        pose: { thumb: 'curled', index: 'up', middle: 'curled', ring: 'curled', pinky: 'curled', spread: false, tilt: 0 }
-      },
-      {
-        id: 'food',
-        en: 'Food / Eat',
-        hi: 'खाना / भोजन',
-        category: 'daily',
-        keywords: ['food', 'eat', 'hungry', 'meal', 'lunch', 'dinner', 'खाना', 'भोजन', 'भूख'],
-        poseEn: 'O-Pinch: Pinch Thumb and Index/Middle fingertips together tilted forward.',
-        poseHi: 'O-पिंच: अंगूठे और उंगलियों के सिरों को मिलाकर चोंच जैसा आकार बनाएँ।',
-        motion: 'nod',
-        pose: { thumb: 'pinched', index: 'pinched', middle: 'pinched', ring: 'curled', pinky: 'curled', spread: false, tilt: -20 }
-      },
-      {
-        id: 'pain',
-        en: 'Pain / Hurt',
-        hi: 'दर्द / चोट',
-        category: 'emergency',
-        keywords: ['pain', 'hurt', 'ache', 'injured', 'bleeding', 'sick', 'दर्द', 'चोट', 'तकलीफ', 'बीमार'],
-        poseEn: 'Closed Fist: Curl all fingers tightly facing forward (thumb on side).',
-        poseHi: 'बंद मुट्ठी: सभी उंगलियों को कसकर बंद करके सामने दिखाएँ।',
-        motion: 'pulse',
-        pose: { thumb: 'curled', index: 'curled', middle: 'curled', ring: 'curled', pinky: 'curled', spread: false, tilt: 0 }
-      },
-      {
-        id: 'doctor',
-        en: 'Doctor / Medicine',
-        hi: 'डॉक्टर / दवाई',
-        category: 'emergency',
-        keywords: ['doctor', 'medicine', 'meds', 'nurse', 'clinic', 'डॉक्टर', 'दवाई', 'दवा', 'इलाज'],
-        poseEn: 'U-Sign: Hold Index and Middle fingers UP pressed tightly together.',
-        poseHi: 'U-साइन: तर्जनी और मध्यमा उंगली को आपस में सटाकर सीधा ऊपर रखें।',
-        motion: 'nod',
-        pose: { thumb: 'curled', index: 'up', middle: 'up', ring: 'curled', pinky: 'curled', spread: false, tilt: 0 }
-      },
-      {
-        id: 'bathroom',
-        en: 'Bathroom / Restroom',
-        hi: 'बाथरूम / शौचालय',
-        category: 'daily',
-        keywords: ['bathroom', 'restroom', 'toilet', 'washroom', 'बाथरूम', 'शौचालय', 'टॉयलेट'],
-        poseEn: 'T-Fist: Closed fist with Thumb tucked between Index and Middle fingers.',
-        poseHi: 'T-मुट्ठी: बंद मुट्ठी में अंगूठे को तर्जनी और मध्यमा के बीच रखें।',
-        motion: 'shake',
-        pose: { thumb: 'crossed', index: 'curled', middle: 'curled', ring: 'curled', pinky: 'curled', spread: false, tilt: 0 }
-      },
-      {
-        id: 'sorry',
-        en: 'Sorry',
-        hi: 'माफ़ कीजिए',
-        category: 'daily',
-        keywords: ['sorry', 'apologize', 'forgive', 'excuse me', 'माफ़', 'माफ', 'सॉरी', 'क्षमा'],
-        poseEn: 'Sideways Fist: Hold a closed fist tilted sideways (horizontal) over chest.',
-        poseHi: 'तिरछी मुट्ठी: बंद मुट्ठी को आड़ा (हॉरिजॉन्टल) करके दिखाएँ।',
-        motion: 'circle',
-        pose: { thumb: 'curled', index: 'curled', middle: 'curled', ring: 'curled', pinky: 'curled', spread: false, tilt: 85 }
-      },
-      {
-        id: 'good',
-        en: 'Good / Perfect',
-        hi: 'अच्छा / बढ़िया',
-        category: 'response',
-        keywords: ['good', 'perfect', 'great', 'nice', 'awesome', 'excellent', 'अच्छा', 'बढ़िया', 'उत्तम'],
-        poseEn: 'OK Pinch: Touch Thumb & Index tips into a circle; keep other 3 fingers UP.',
-        poseHi: 'OK साइन: अंगूठे और तर्जनी से गोला बनाएँ; बाकी 3 उंगलियां सीधी ऊपर रखें।',
-        motion: 'nod',
-        pose: { thumb: 'pinched', index: 'pinched', middle: 'up', ring: 'up', pinky: 'up', spread: true, tilt: 0 }
-      },
-      {
-        id: 'call_me',
-        en: 'Call me',
-        hi: 'मुझे कॉल करें',
-        category: 'daily',
-        keywords: ['call me', 'phone', 'call', 'ring', 'कॉल', 'फोन'],
-        poseEn: 'Horizontal Phone: Extend Thumb and Pinky tilted horizontally.',
-        poseHi: 'हॉरिजॉन्टल फोन: अंगूठा और छोटी उंगली फैलाकर हाथ को आड़ा रखें।',
-        motion: 'shake',
-        pose: { thumb: 'up', index: 'curled', middle: 'curled', ring: 'curled', pinky: 'up', spread: true, tilt: 75 }
-      },
-      {
-        id: 'look',
-        en: 'Look / Danger',
-        hi: 'देखो / खतरा',
-        category: 'emergency',
-        keywords: ['look', 'danger', 'watch out', 'careful', 'see', 'देखो', 'खतरा', 'सावधान'],
-        poseEn: 'Point Sideways: Extend only your Index finger pointing horizontally.',
-        poseHi: 'बगल में इशारा: केवल तर्जनी उंगली को दाएँ या बाएँ सीधा तानें।',
-        motion: 'shake',
-        pose: { thumb: 'curled', index: 'up', middle: 'curled', ring: 'curled', pinky: 'curled', spread: false, tilt: 90 }
-      },
-      {
-        id: 'come',
-        en: 'Come here',
-        hi: 'यहाँ आओ',
-        category: 'daily',
-        keywords: ['come here', 'come', 'approach', 'आओ', 'यहाँ आओ', 'इधर आओ'],
-        poseEn: 'Hooked Index: Bend/curve only your Index finger like a hook; curl others.',
-        poseHi: 'मुड़ी उंगली: केवल तर्जनी उंगली को हुक की तरह आधा मोड़ें।',
-        motion: 'beckon',
-        pose: { thumb: 'curled', index: 'curved', middle: 'curled', ring: 'curled', pinky: 'curled', spread: false, tilt: 0 }
-      },
-      {
-        id: 'go',
-        en: 'Go / Leave',
-        hi: 'जाओ / निकलो',
-        category: 'daily',
-        keywords: ['go', 'leave', 'exit', 'walk', 'जाओ', 'चलो', 'निकलो'],
-        poseEn: 'Two Fingers Sideways: Point Index & Middle fingers together sideways.',
-        poseHi: 'दो उंगलियां साइड में: तर्जनी और मध्यमा उंगली को बगल की ओर सीधा करें।',
-        motion: 'shake',
-        pose: { thumb: 'curled', index: 'up', middle: 'up', ring: 'curled', pinky: 'curled', spread: false, tilt: 90 }
-      },
-      {
-        id: 'more',
-        en: 'More',
-        hi: 'और चाहिए',
-        category: 'response',
-        keywords: ['more', 'again', 'extra', 'another', 'और', 'ज्यादा', 'फिर'],
-        poseEn: 'Pinch Upward: Bring all 5 fingertips tightly together pointing straight UP.',
-        poseHi: 'ऊपर पिंच: सभी उंगलियों के सिरों को मिलाकर सीधा ऊपर की ओर रखें।',
-        motion: 'nod',
-        pose: { thumb: 'pinched', index: 'pinched', middle: 'pinched', ring: 'pinched', pinky: 'pinched', spread: false, tilt: 0 }
-      },
-      {
-        id: 'done',
-        en: 'Finished / Done',
-        hi: 'पूरा हुआ / हो गया',
-        category: 'response',
-        keywords: ['finished', 'done', 'complete', 'over', 'ready', 'पूरा', 'हो गया', 'खत्म'],
-        poseEn: 'Four Fingers Up: Hold Index, Middle, Ring, and Pinky UP with Thumb tucked IN.',
-        poseHi: '4 उंगलियां ऊपर: अंगूठा अंदर मोड़कर बाकी चारों उंगलियां सीधी ऊपर रखें।',
-        motion: 'wave',
-        pose: { thumb: 'curled', index: 'up', middle: 'up', ring: 'up', pinky: 'up', spread: false, tilt: 0 }
-      },
-      {
-        id: 'home',
-        en: 'Home',
-        hi: 'घर',
-        category: 'daily',
-        keywords: ['home', 'house', 'address', 'घर', 'मकान'],
-        poseEn: 'Horizontal Pinch: Pinch fingertips together and hold hand horizontally.',
-        poseHi: 'हॉरिजॉन्टल पिंच: उंगलियों को मिलाकर हाथ को आड़ा (हॉरिजॉन्टल) रखें।',
-        motion: 'static',
-        pose: { thumb: 'pinched', index: 'pinched', middle: 'pinched', ring: 'pinched', pinky: 'pinched', spread: false, tilt: 85 }
-      },
-      {
-        id: 'drink',
-        en: 'Drink / Cup',
-        hi: 'पीना / कप',
-        category: 'daily',
-        keywords: ['drink', 'cup', 'tea', 'coffee', 'juice', 'milk', 'पीना', 'चाय', 'दूध', 'कप'],
-        poseEn: 'C-Shape Hand: Curve all fingers and thumb into the letter "C" like holding a cup.',
-        poseHi: 'C-आकार: कप पकड़ने की तरह सभी उंगलियों और अंगूठे को "C" आकार में मोड़ें।',
-        motion: 'beckon',
-        pose: { thumb: 'curved', index: 'curved', middle: 'curved', ring: 'curved', pinky: 'curved', spread: false, tilt: -15 }
-      },
-      {
-        id: 'question',
-        en: 'Question / What?',
-        hi: 'सवाल / क्या?',
-        category: 'response',
-        keywords: ['question', 'what', 'why', 'where', 'who', 'how', 'सवाल', 'क्या', 'कहाँ', 'कैसे', 'क्यों'],
-        poseEn: 'L-Shape: Extend Thumb and Index finger at a 90° angle; curl other 3 fingers.',
-        poseHi: 'L-आकार: अंगूठा और तर्जनी को 90° (L आकार) में खोलें; बाकी 3 उंगलियां बंद करें।',
-        motion: 'static',
-        pose: { thumb: 'up', index: 'up', middle: 'curled', ring: 'curled', pinky: 'curled', spread: true, tilt: 0 }
-      },
-      {
-        id: 'friend',
-        en: 'Friend',
-        hi: 'दोस्त / मित्र',
-        category: 'daily',
-        keywords: ['friend', 'buddy', 'pal', 'family', 'दोस्त', 'मित्र', 'साथी'],
-        poseEn: 'Pinky Up: Extend only your Pinky finger upward (promise sign).',
-        poseHi: 'छोटी उंगली ऊपर: केवल अपनी छोटी उंगली (Pinky) सीधी ऊपर रखें।',
-        motion: 'wave',
-        pose: { thumb: 'curled', index: 'curled', middle: 'curled', ring: 'curled', pinky: 'up', spread: false, tilt: 0 }
-      },
-      {
-        id: 'hospital',
-        en: 'Hospital',
-        hi: 'अस्पताल',
-        category: 'emergency',
-        keywords: ['hospital', 'er', 'medical', 'अस्पताल', 'हॉस्पिटल'],
-        poseEn: 'Three-Finger Sign: Extend Thumb, Index, and Middle fingers; curl Ring & Pinky.',
-        poseHi: '3 उंगलियां (अंगूठा+तर्जनी+मध्यमा): अंगूठा, तर्जनी और मध्यमा ऊपर रखें।',
-        motion: 'pulse',
-        pose: { thumb: 'up', index: 'up', middle: 'up', ring: 'curled', pinky: 'curled', spread: true, tilt: 0 }
-      },
-      {
-        id: 'attention',
-        en: 'Attention / Alert',
-        hi: 'ध्यान दें / अलर्ट',
-        category: 'emergency',
-        keywords: ['attention', 'alert', 'listen', 'warning', 'ध्यान', 'अलर्ट', 'सुनो'],
-        poseEn: 'Horns Sign: Extend Index and Pinky fingers UP; tuck Thumb, Middle, and Ring.',
-        poseHi: 'हॉर्न्स साइन: तर्जनी और छोटी उंगली ऊपर रखें; अंगूठा और बीच की 2 उंगलियां बंद करें।',
-        motion: 'pulse',
-        pose: { thumb: 'curled', index: 'up', middle: 'curled', ring: 'curled', pinky: 'up', spread: true, tilt: 0 }
+        pose: { thumb: 'up', index: 'curled', middle: 'curled', ring: 'curled', pinky: 'up', spread: true, tilt: -10 }
       }
     ];
 
     /*************************************************************************
-     * 3. A-Z ASL FINGERSPELLING POSES (FOR FALLBACK ON UNKNOWN WORDS)
+     * 4. DEDICATED SOS-ONLY VISUAL SIGNS (FOR VOICE/TEXT -> SIGN & SOS PLAYER)
+     * (Not included in Camera Mode or 7-Sign Guide to keep 0% overlap)
      *************************************************************************/
-    const ASL_ALPHABET = {
-      A: { thumb: 'up', index: 'curled', middle: 'curled', ring: 'curled', pinky: 'curled', spread: false, tilt: 0 },
-      B: { thumb: 'curled', index: 'up', middle: 'up', ring: 'up', pinky: 'up', spread: false, tilt: 0 },
-      C: { thumb: 'curved', index: 'curved', middle: 'curved', ring: 'curved', pinky: 'curved', spread: false, tilt: -15 },
-      D: { thumb: 'pinched', index: 'up', middle: 'curled', ring: 'curled', pinky: 'curled', spread: false, tilt: 0 },
-      E: { thumb: 'crossed', index: 'curved', middle: 'curved', ring: 'curved', pinky: 'curved', spread: false, tilt: 0 },
-      F: { thumb: 'pinched', index: 'pinched', middle: 'up', ring: 'up', pinky: 'up', spread: true, tilt: 0 },
-      G: { thumb: 'up', index: 'up', middle: 'curled', ring: 'curled', pinky: 'curled', spread: false, tilt: 85 },
-      H: { thumb: 'curled', index: 'up', middle: 'up', ring: 'curled', pinky: 'curled', spread: false, tilt: 85 },
-      I: { thumb: 'curled', index: 'curled', middle: 'curled', ring: 'curled', pinky: 'up', spread: false, tilt: 0 },
-      J: { thumb: 'curled', index: 'curled', middle: 'curled', ring: 'curled', pinky: 'up', spread: false, tilt: -25 },
-      K: { thumb: 'up', index: 'up', middle: 'up', ring: 'curled', pinky: 'curled', spread: true, tilt: 0 },
-      L: { thumb: 'up', index: 'up', middle: 'curled', ring: 'curled', pinky: 'curled', spread: true, tilt: 0 },
-      M: { thumb: 'crossed', index: 'curled', middle: 'curled', ring: 'curled', pinky: 'curled', spread: false, tilt: 10 },
-      N: { thumb: 'crossed', index: 'curled', middle: 'curled', ring: 'curled', pinky: 'curled', spread: false, tilt: -10 },
-      O: { thumb: 'pinched', index: 'pinched', middle: 'pinched', ring: 'pinched', pinky: 'pinched', spread: false, tilt: 0 },
-      P: { thumb: 'up', index: 'up', middle: 'up', ring: 'curled', pinky: 'curled', spread: true, tilt: 135 },
-      Q: { thumb: 'up', index: 'up', middle: 'curled', ring: 'curled', pinky: 'curled', spread: true, tilt: 170 },
-      R: { thumb: 'curled', index: 'up', middle: 'up', ring: 'curled', pinky: 'curled', spread: false, tilt: 8 },
-      S: { thumb: 'crossed', index: 'curled', middle: 'curled', ring: 'curled', pinky: 'curled', spread: false, tilt: 0 },
-      T: { thumb: 'crossed', index: 'curled', middle: 'curled', ring: 'curled', pinky: 'curled', spread: false, tilt: 0 },
-      U: { thumb: 'curled', index: 'up', middle: 'up', ring: 'curled', pinky: 'curled', spread: false, tilt: 0 },
-      V: { thumb: 'curled', index: 'up', middle: 'up', ring: 'curled', pinky: 'curled', spread: true, tilt: 0 },
-      W: { thumb: 'curled', index: 'up', middle: 'up', ring: 'up', pinky: 'curled', spread: true, tilt: 0 },
-      X: { thumb: 'curled', index: 'curved', middle: 'curled', ring: 'curled', pinky: 'curled', spread: false, tilt: 0 },
-      Y: { thumb: 'up', index: 'curled', middle: 'curled', ring: 'curled', pinky: 'up', spread: true, tilt: 0 },
-      Z: { thumb: 'curled', index: 'up', middle: 'curled', ring: 'curled', pinky: 'curled', spread: false, tilt: -20 }
+    const EXTRA_SOS_SIGNS = [
+      {
+        id: 'food',
+        combo: 'Food / Eat Gesture',
+        comboHi: 'खाना / खाने का इशारा',
+        en: 'I need food',
+        hi: 'मुझे खाना चाहिए',
+        keywords: ['i need food', 'need food', 'food', 'khana', 'bhook', 'hungry', 'eat', 'खाना', 'भूख', 'मुझे खाना चाहिए'],
+        poseEn: 'Bring pinched fingertips toward your mouth (Eat / Food gesture).',
+        poseHi: 'उंगलियों को मिलाकर मुंह के पास लाएँ (खाना खाने का इशारा)।',
+        motion: 'nod',
+        pose: { thumb: 'pinched', index: 'pinched', middle: 'pinched', ring: 'pinched', pinky: 'pinched', spread: false, tilt: -12 }
+      },
+      {
+        id: 'cloth',
+        combo: 'Change Cloth Gesture',
+        comboHi: 'कपड़े बदलने का इशारा',
+        en: 'Change my cloth',
+        hi: 'मेरे कपड़े बदल दें',
+        keywords: ['change my cloth', 'change clothes', 'cloth', 'clothes', 'kapde', 'kapda', 'change', 'कपड़े', 'कपड़ा', 'मेरे कपड़े बदल दें'],
+        poseEn: 'Brush open curved hand downward over chest/shirt (Clothes gesture).',
+        poseHi: 'खुले हाथ को छाती/कपड़ों पर हल्के से थपथपाएँ (कपड़े बदलने का इशारा)।',
+        motion: 'shake',
+        pose: { thumb: 'curved', index: 'curved', middle: 'curved', ring: 'curved', pinky: 'curved', spread: true, tilt: 12 }
+      }
+    ];
+
+    const ALL_REVERSE_SIGNS = [...EXACT_7_SIGNS, ...EXTRA_SOS_SIGNS];
+    const HI_TO_LATIN = {
+      'अ':'A','आ':'A','इ':'I','ई':'I','उ':'U','ऊ':'U','ए':'E','ऐ':'E','ओ':'O','औ':'O',
+      'क':'K','ख':'K','ग':'G','घ':'G','च':'C','छ':'C','ज':'J','झ':'J','ट':'T','ठ':'T',
+      'ड':'D','ढ':'D','ण':'N','त':'T','थ':'T','द':'D','ध':'D','न':'N','प':'P','फ':'F',
+      'ब':'B','भ':'B','म':'M','य':'Y','र':'R','ल':'L','व':'V','श':'S','ष':'S','स':'S','ह':'H'
     };
 
     /*************************************************************************
-     * 4. GLOBAL APPLICATION STATE
+     * 5. GLOBAL STATE
      *************************************************************************/
     const state = {
-      lang: 'en',              // 'en' | 'hi'
-      voiceEnabled: true,      // Global TTS toggle
-      activeTab: 'camera',     // 'camera' | 'reverse' | 'dictionary'
-      dictFilter: 'all',
+      lang: 'en',
+      voiceEnabled: true,
+      activeTab: 'camera',
 
-      // Camera & MediaPipe state
+      // ntfy.sh settings (persisted in localStorage)
+      ntfyEnabled: localStorage.getItem('sb_ntfy_enabled') === 'true',
+      ntfyTopic: localStorage.getItem('sb_ntfy_topic') || 'signbridge-sos-alert',
+      ntfyCooldownMap: {}, // { signId: timestamp } for 6-second cooldown
+
+      // Camera & MediaPipe
       cameraRunning: false,
       handsInstance: null,
-      cameraInstance: null,
       videoStream: null,
 
-      // Stability / Hold logic for locking in signs
-      candidateSignId: null,
-      candidateStartTime: 0,
-      holdDurationMs: 700,     // 0.7 seconds steady hold required
-      lastConfirmedSignId: null,
-      lastConfirmedTime: 0,
-      cooldownMs: 1600,        // Avoid duplicate rapid firing of the same sign
+      // 7-Frame Stability Buffer
+      stabilitySignId: null,
+      stabilityFrames: 0,
+      requiredFrames: 7,
+      lastLockedSignId: null,
+      lastLockedTime: 0,
+      speechCooldownMs: 2500,
 
-      // Sentence transcript array of sign objects
-      transcript: [],
+      // Current detected sign & history
+      currentDetected: null,
+      history: [],
 
-      // Reverse Mode (Text/Voice -> Sign) state
-      reverseTokens: [],       // Array of { type: 'sign'|'letter', label, subLabel, pose, motion, tip }
+      // Reverse mode
+      reverseTokens: [],
       reverseIndex: 0,
       reversePlaying: false,
-      reverseLoop: false,
       reverseSpeed: 1.0,
       reverseTimer: null,
       recognition: null,
@@ -1096,8 +829,7 @@
     };
 
     /*************************************************************************
-     * 5. DYNAMIC SVG HAND AVATAR GENERATOR
-     * Renders a crisp, anatomically clear vector hand for any pose & motion.
+     * 6. SVG HAND AVATAR GENERATOR
      *************************************************************************/
     function renderHandSVG(pose, motion = 'static', sizeClass = 'w-full h-full') {
       const p = pose || { thumb: 'up', index: 'up', middle: 'up', ring: 'up', pinky: 'up', spread: true, tilt: 0 };
@@ -1105,99 +837,62 @@
       const tilt = p.tilt || 0;
       const spread = !!p.spread;
 
-      // Helper to render each of the 4 main fingers (index, middle, ring, pinky)
       function fingerPath(x, baseY, len, width, mode, spreadAngle) {
         const angle = spread ? spreadAngle : 0;
         if (mode === 'up') {
           return `
             <g transform="rotate(${angle} ${x} ${baseY})">
-              <rect x="${x - width / 2}" y="${baseY - len}" width="${width}" height="${len + 6}" rx="${width / 2}" fill="url(#handGrad)" stroke="#c7d2fe" stroke-width="1.8" />
-              <line x1="${x - width / 4}" y1="${baseY - len * 0.55}" x2="${x + width / 4}" y2="${baseY - len * 0.55}" stroke="#818cf8" stroke-width="1.4" stroke-linecap="round" opacity="0.65" />
+              <rect x="${x - width / 2}" y="${baseY - len}" width="${width}" height="${len + 6}" rx="${width / 2}" fill="url(#handGrad)" stroke="#a7f3d0" stroke-width="1.8" />
             </g>`;
         } else if (mode === 'curved') {
           return `
             <g transform="rotate(${angle} ${x} ${baseY})">
               <path d="M ${x - width / 2} ${baseY} L ${x - width / 2} ${baseY - len * 0.55} Q ${x} ${baseY - len * 0.85} ${x + width * 0.7} ${baseY - len * 0.42} L ${x + width / 2} ${baseY} Z"
-                fill="url(#handGrad)" stroke="#c7d2fe" stroke-width="1.8" stroke-linejoin="round" />
+                fill="url(#handGrad)" stroke="#a7f3d0" stroke-width="1.8" stroke-linejoin="round" />
             </g>`;
         } else if (mode === 'pinched') {
           return `
-            <g>
-              <rect x="${x - width / 2}" y="${baseY - len * 0.52}" width="${width}" height="${len * 0.55}" rx="${width / 2}" fill="url(#handGrad)" stroke="#a5b4fc" stroke-width="1.8" />
-              <circle cx="${x}" cy="${baseY - len * 0.45}" r="${width * 0.35}" fill="#38bdf8" opacity="0.85" />
-            </g>`;
+            <rect x="${x - width / 2}" y="${baseY - len * 0.52}" width="${width}" height="${len * 0.55}" rx="${width / 2}" fill="url(#handGrad)" stroke="#6ee7b7" stroke-width="1.8" />`;
         } else {
-          // curled into palm
           return `
-            <rect x="${x - width / 2}" y="${baseY - 12}" width="${width}" height="24" rx="${width / 2}" fill="#4338ca" stroke="#a5b4fc" stroke-width="1.8" />`;
+            <rect x="${x - width / 2}" y="${baseY - 12}" width="${width}" height="24" rx="${width / 2}" fill="#065f46" stroke="#6ee7b7" stroke-width="1.6" />`;
         }
       }
 
-      // Thumb rendering
       let thumbMarkup = '';
       if (p.thumb === 'up') {
-        thumbMarkup = `
-          <g transform="rotate(-38 40 122)">
-            <rect x="29" y="72" width="19" height="54" rx="9.5" fill="url(#handGrad)" stroke="#c7d2fe" stroke-width="1.8" />
-          </g>`;
+        thumbMarkup = `<g transform="rotate(-38 40 122)"><rect x="29" y="72" width="19" height="54" rx="9.5" fill="url(#handGrad)" stroke="#a7f3d0" stroke-width="1.8" /></g>`;
       } else if (p.thumb === 'curved') {
-        thumbMarkup = `
-          <path d="M 42 126 Q 18 102 36 82 Q 46 78 52 90 L 48 122 Z" fill="url(#handGrad)" stroke="#c7d2fe" stroke-width="1.8" />`;
+        thumbMarkup = `<path d="M 42 126 Q 18 102 36 82 Q 46 78 52 90 L 48 122 Z" fill="url(#handGrad)" stroke="#a7f3d0" stroke-width="1.8" />`;
       } else if (p.thumb === 'pinched') {
-        thumbMarkup = `
-          <g transform="rotate(20 44 115)">
-            <rect x="34" y="74" width="18" height="44" rx="9" fill="url(#handGrad)" stroke="#38bdf8" stroke-width="2" />
-          </g>`;
+        thumbMarkup = `<g transform="rotate(20 44 115)"><rect x="34" y="74" width="18" height="44" rx="9" fill="url(#handGrad)" stroke="#34d399" stroke-width="2" /></g>`;
       } else if (p.thumb === 'crossed') {
-        thumbMarkup = `
-          <rect x="44" y="96" width="46" height="17" rx="8.5" fill="#6366f1" stroke="#e0e7ff" stroke-width="1.8" />`;
+        thumbMarkup = `<rect x="44" y="96" width="46" height="17" rx="8.5" fill="#10b981" stroke="#d1fae5" stroke-width="1.8" />`;
       } else {
-        // tucked / curled
-        thumbMarkup = `
-          <rect x="42" y="102" width="32" height="16" rx="8" fill="#4338ca" stroke="#a5b4fc" stroke-width="1.6" />`;
-      }
-
-      // Motion indicator overlay (arrows / rings)
-      let motionHintSvg = '';
-      if (motion === 'wave') {
-        motionHintSvg = `
-          <path d="M 20 48 Q 14 34 26 24" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 3" />
-          <path d="M 140 48 Q 146 34 134 24" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 3" />`;
-      } else if (motion === 'pulse') {
-        motionHintSvg = `
-          <circle cx="80" cy="88" r="68" fill="none" stroke="#f87171" stroke-width="2" stroke-dasharray="6 6" opacity="0.6" />`;
-      } else if (motion === 'circle') {
-        motionHintSvg = `
-          <circle cx="80" cy="96" r="56" fill="none" stroke="#a78bfa" stroke-width="2" stroke-dasharray="8 5" opacity="0.65" />`;
+        thumbMarkup = `<rect x="42" y="102" width="32" height="16" rx="8" fill="#065f46" stroke="#6ee7b7" stroke-width="1.6" />`;
       }
 
       return `
         <svg viewBox="0 0 160 180" class="${sizeClass} overflow-visible">
           <defs>
             <linearGradient id="handGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#818cf8" />
-              <stop offset="100%" stop-color="#4f46e5" />
+              <stop offset="0%" stop-color="#34d399" />
+              <stop offset="100%" stop-color="#059669" />
             </linearGradient>
             <linearGradient id="palmGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#6366f1" />
-              <stop offset="100%" stop-color="#3730a3" />
+              <stop offset="0%" stop-color="#10b981" />
+              <stop offset="100%" stop-color="#047857" />
             </linearGradient>
           </defs>
-          ${motionHintSvg}
           <g class="${animClass}">
             <g transform="rotate(${tilt} 80 105)">
-              <!-- Wrist -->
-              <rect x="57" y="140" width="46" height="28" rx="10" fill="#312e81" stroke="#818cf8" stroke-width="1.5" opacity="0.9" />
-              <!-- Four Main Fingers -->
+              <rect x="57" y="140" width="46" height="28" rx="10" fill="#064e3b" stroke="#34d399" stroke-width="1.5" opacity="0.9" />
               ${fingerPath(54, 92, 56, 16, p.index, -12)}
               ${fingerPath(73, 88, 63, 16, p.middle, -3)}
               ${fingerPath(92, 91, 58, 16, p.ring, 5)}
               ${fingerPath(110, 98, 46, 14, p.pinky, 15)}
-              <!-- Palm -->
-              <rect x="44" y="88" width="74" height="60" rx="22" fill="url(#palmGrad)" stroke="#c7d2fe" stroke-width="2" />
-              <!-- Palm crease detail -->
-              <path d="M 56 116 Q 80 124 104 114" fill="none" stroke="#a5b4fc" stroke-width="1.6" stroke-linecap="round" opacity="0.5" />
-              <!-- Thumb -->
+              <rect x="44" y="88" width="74" height="60" rx="22" fill="url(#palmGrad)" stroke="#a7f3d0" stroke-width="2" />
+              <path d="M 56 116 Q 80 124 104 114" fill="none" stroke="#6ee7b7" stroke-width="1.6" stroke-linecap="round" opacity="0.55" />
               ${thumbMarkup}
             </g>
           </g>
@@ -1205,284 +900,145 @@
     }
 
     /*************************************************************************
-     * 6. 21-LANDMARK GEOMETRIC SIGN CLASSIFIER (30 SIGNS)
-     * Computes scale-invariant distances, finger extension states, curl,
-     * spread, pinch clusters, and orientation from MediaPipe landmarks.
+     * 7. NTFY.SH PUSH NOTIFICATION ENGINE
      *************************************************************************/
-    function dist2D(a, b) {
-      return Math.hypot(a.x - b.x, a.y - b.y);
+    function updateNtfyUI() {
+      const dot = document.getElementById('ntfyStatusDot');
+      const badge = document.getElementById('ntfyHeaderBadge');
+      const headerBtn = document.getElementById('ntfyHeaderBtn');
+      const swBtn = document.getElementById('ntfySwitchBtn');
+      const swKnob = document.getElementById('ntfySwitchKnob');
+      const topicInput = document.getElementById('ntfyTopicInput');
+
+      if (topicInput && document.activeElement !== topicInput) {
+        topicInput.value = state.ntfyTopic;
+      }
+
+      if (state.ntfyEnabled) {
+        dot.className = 'h-2 w-2 rounded-full bg-emerald-400 animate-pulse';
+        badge.textContent = 'ON';
+        badge.className = 'px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-emerald-500 text-slate-950';
+        headerBtn.className = 'flex items-center gap-2 px-3 py-2 rounded-xl border transition font-bold text-xs bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25';
+        swBtn.className = 'relative inline-flex h-7 w-12 items-center rounded-full transition bg-emerald-500';
+        swKnob.className = 'inline-block h-5 w-5 transform rounded-full bg-white transition translate-x-6';
+      } else {
+        dot.className = 'h-2 w-2 rounded-full bg-slate-500';
+        badge.textContent = 'OFF';
+        badge.className = 'px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-slate-700 text-slate-300';
+        headerBtn.className = 'flex items-center gap-2 px-3 py-2 rounded-xl border transition font-bold text-xs bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700';
+        swBtn.className = 'relative inline-flex h-7 w-12 items-center rounded-full transition bg-slate-700';
+        swKnob.className = 'inline-block h-5 w-5 transform rounded-full bg-white transition translate-x-1';
+      }
     }
 
-    function classifyHandSign(landmarks) {
-      if (!landmarks || landmarks.length < 21) return null;
+    function toggleNtfyModal(open) {
+      document.getElementById('ntfyModal').classList.toggle('hidden', !open);
+      if (open) updateNtfyUI();
+    }
 
-      const wrist = landmarks[0];
-      const thumbCmc = landmarks[1], thumbMcp = landmarks[2], thumbIp = landmarks[3], thumbTip = landmarks[4];
-      const indexMcp = landmarks[5], indexPip = landmarks[6], indexDip = landmarks[7], indexTip = landmarks[8];
-      const middleMcp = landmarks[9], middlePip = landmarks[10], middleDip = landmarks[11], middleTip = landmarks[12];
-      const ringMcp = landmarks[13], ringPip = landmarks[14], ringDip = landmarks[15], ringTip = landmarks[16];
-      const pinkyMcp = landmarks[17], pinkyPip = landmarks[18], pinkyDip = landmarks[19], pinkyTip = landmarks[20];
+    function toggleNtfyEnabled() {
+      state.ntfyEnabled = !state.ntfyEnabled;
+      localStorage.setItem('sb_ntfy_enabled', String(state.ntfyEnabled));
+      updateNtfyUI();
+      showToast(state.ntfyEnabled ? 'ntfy Push Alerts Enabled' : 'ntfy Push Alerts Disabled', state.ntfyEnabled ? 'success' : 'info');
+    }
 
-      // Scale reference: palm length from wrist (0) to middle MCP (9)
-      const palmSize = Math.max(dist2D(wrist, middleMcp), 0.01);
+    function saveNtfyTopic(val) {
+      state.ntfyTopic = val.trim();
+      localStorage.setItem('sb_ntfy_topic', state.ntfyTopic);
+    }
 
-      // Hand orientation vector (wrist -> middle MCP)
-      const dx = (middleMcp.x - wrist.x) / palmSize;
-      const dy = (middleMcp.y - wrist.y) / palmSize;
-      const isHorizontal = Math.abs(dx) > 0.62;
-      const isDiagonal = Math.abs(dx) > 0.28 && Math.abs(dx) <= 0.62 && dy < -0.25;
-      const isUpright = dy < -0.55;
-      const isHighInFrame = middleMcp.y < 0.34; // Raised hand near top of webcam
+    async function sendNtfyNotification(message, { force = false, cooldownKey = null } = {}) {
+      if (!force && !state.ntfyEnabled) return;
 
-      // Finger extension check (tip significantly farther from wrist than PIP)
-      const isFingerExt = (tip, pip, mcp) => {
-        const dTip = dist2D(tip, wrist);
-        const dPip = dist2D(pip, wrist);
-        const dMcp = dist2D(mcp, wrist);
-        return dTip > dPip * 1.12 && dTip > dMcp * 1.32;
-      };
-
-      // Half-curved finger check (e.g. Come Here hook or C-shape)
-      const isFingerCurved = (tip, pip, mcp) => {
-        const dTip = dist2D(tip, wrist);
-        const dPip = dist2D(pip, wrist);
-        return dTip <= dPip * 1.12 && dTip > dPip * 0.78;
-      };
-
-      const indexExt = isFingerExt(indexTip, indexPip, indexMcp);
-      const middleExt = isFingerExt(middleTip, middlePip, middleMcp);
-      const ringExt = isFingerExt(ringTip, ringPip, ringMcp);
-      const pinkyExt = isFingerExt(pinkyTip, pinkyPip, pinkyMcp);
-
-      // Thumb extension: tip is far from pinky MCP & index MCP relative to palm size
-      const thumbToPinkyMcp = dist2D(thumbTip, pinkyMcp) / palmSize;
-      const thumbIpToPinkyMcp = dist2D(thumbIp, pinkyMcp) / palmSize;
-      const thumbToIndexMcp = dist2D(thumbTip, indexMcp) / palmSize;
-      const thumbExt = thumbToPinkyMcp > thumbIpToPinkyMcp * 1.08 && thumbToIndexMcp > 0.55;
-
-      // Key normalized distances
-      const dThumbIndex = dist2D(thumbTip, indexTip) / palmSize;
-      const dThumbMiddle = dist2D(thumbTip, middleTip) / palmSize;
-      const dIndexMiddle = dist2D(indexTip, middleTip) / palmSize;
-      const dMiddleRing = dist2D(middleTip, ringTip) / palmSize;
-      const fingersSpread = dIndexMiddle > 0.34 || dMiddleRing > 0.34;
-
-      // Pinch cluster (all fingertips near thumb)
-      const dThumbRing = dist2D(thumbTip, ringTip) / palmSize;
-      const isPinchCluster = dThumbIndex < 0.38 && dThumbMiddle < 0.45 && dThumbRing < 0.58;
-
-      // T-shape thumb tucked between index & middle
-      const thumbBetweenIndexMiddle =
-        dist2D(thumbTip, indexPip) / palmSize < 0.34 &&
-        dist2D(thumbTip, middlePip) / palmSize < 0.38 &&
-        !thumbExt;
-
-      // Count extended non-thumb fingers
-      const extCount = [indexExt, middleExt, ringExt, pinkyExt].filter(Boolean).length;
-
-      // --- DECISION TREE FOR ALL 30 SIGNS ---
-
-      // 1. OK / Good (Thumb + Index pinched, other 3 fingers UP)
-      if (dThumbIndex < 0.35 && middleExt && ringExt && pinkyExt) {
-        return { id: 'good', confidence: 0.94 };
+      const topic = (state.ntfyTopic || '').trim();
+      if (!topic) {
+        showToast('ntfy Error: Please enter a topic name first.', 'warn');
+        return;
       }
 
-      // 2. All 4 main fingers UP + Thumb UP (5 fingers open)
-      if (extCount === 4 && thumbExt) {
-        if (isHorizontal) {
-          return { id: 'please', confidence: 0.90 };
-        }
-        if (isHighInFrame && fingersSpread) {
-          return { id: 'help', confidence: 0.93 };
-        }
-        if (fingersSpread) {
-          return { id: 'hello', confidence: 0.94 };
-        }
-        if (isDiagonal) {
-          return { id: 'thank_you', confidence: 0.89 };
-        }
-        return { id: 'stop', confidence: 0.92 };
+      // 6-second cooldown for identical camera sign detections
+      if (cooldownKey) {
+        const now = Date.now();
+        const lastSent = state.ntfyCooldownMap[cooldownKey] || 0;
+        if (now - lastSent < 6000) return;
+        state.ntfyCooldownMap[cooldownKey] = now;
       }
 
-      // 3. Finished / Done (4 fingers UP, Thumb tucked IN)
-      if (extCount === 4 && !thumbExt) {
-        return { id: 'done', confidence: 0.91 };
+      try {
+        const res = await fetch('https://ntfy.sh/' + encodeURIComponent(topic), {
+          method: 'POST',
+          headers: {
+            'Title': 'SignBridge AI - Emergency Alert',
+            'Priority': 'urgent',
+            'Tags': 'rotating_light,sos'
+          },
+          body: message
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        showToast('ntfy Alert Sent ✓', 'success');
+      } catch (err) {
+        console.error('ntfy send error:', err);
+        showToast('ntfy Failed: Check internet or topic name.', 'warn');
       }
+    }
 
-      // 4. I need water (W-Sign: Index + Middle + Ring UP, Pinky curled)
-      if (indexExt && middleExt && ringExt && !pinkyExt) {
-        return { id: 'water', confidence: 0.93 };
-      }
-
-      // 5. Hospital (Thumb + Index + Middle UP, Ring + Pinky curled)
-      if (thumbExt && indexExt && middleExt && !ringExt && !pinkyExt) {
-        return { id: 'hospital', confidence: 0.90 };
-      }
-
-      // 6. I love you (Thumb + Index + Pinky UP)
-      if (thumbExt && indexExt && !middleExt && !ringExt && pinkyExt) {
-        return { id: 'love', confidence: 0.95 };
-      }
-
-      // 7. Attention (Horns: Index + Pinky UP, Thumb tucked)
-      if (!thumbExt && indexExt && !middleExt && !ringExt && pinkyExt) {
-        return { id: 'attention', confidence: 0.92 };
-      }
-
-      // 8. Emergency / Call 911 vs Call me (Thumb + Pinky UP)
-      if (thumbExt && !indexExt && !middleExt && !ringExt && pinkyExt) {
-        if (isHorizontal) {
-          return { id: 'call_me', confidence: 0.91 };
-        }
-        return { id: 'emergency', confidence: 0.94 };
-      }
-
-      // 9. Two fingers (Index + Middle UP, Thumb tucked) -> Go / Peace / Doctor
-      if (!thumbExt && indexExt && middleExt && !ringExt && !pinkyExt) {
-        if (isHorizontal) {
-          return { id: 'go', confidence: 0.90 };
-        }
-        if (dIndexMiddle > 0.30) {
-          return { id: 'peace', confidence: 0.94 };
-        }
-        return { id: 'doctor', confidence: 0.91 };
-      }
-
-      // 10. Question / What? (L-shape: Thumb + Index UP)
-      if (thumbExt && indexExt && !middleExt && !ringExt && !pinkyExt) {
-        return { id: 'question', confidence: 0.93 };
-      }
-
-      // 11. Only Index UP -> Look / Danger (sideways) or Wait (upright)
-      if (!thumbExt && indexExt && !middleExt && !ringExt && !pinkyExt) {
-        if (isHorizontal) {
-          return { id: 'look', confidence: 0.92 };
-        }
-        return { id: 'wait', confidence: 0.94 };
-      }
-
-      // 12. Only Pinky UP -> Friend
-      if (!thumbExt && !indexExt && !middleExt && !ringExt && pinkyExt) {
-        return { id: 'friend', confidence: 0.92 };
-      }
-
-      // 13. Only Thumb extended -> Yes (Thumbs Up) or No (Thumbs Down)
-      if (thumbExt && extCount === 0) {
-        if (thumbTip.y < thumbMcp.y - 0.08 * palmSize) {
-          return { id: 'yes', confidence: 0.95 };
-        }
-        if (thumbTip.y > thumbMcp.y + 0.08 * palmSize) {
-          return { id: 'no', confidence: 0.94 };
-        }
-      }
-
-      // 14. Pinched clusters -> More / Home / Food
-      if (isPinchCluster && extCount === 0) {
-        if (isHorizontal) {
-          return { id: 'home', confidence: 0.87 };
-        }
-        if (isUpright && dThumbRing < 0.45) {
-          return { id: 'more', confidence: 0.88 };
-        }
-        return { id: 'food', confidence: 0.89 };
-      }
-
-      // 15. C-Shape -> Drink / Cup
-      if (extCount === 0 && !isPinchCluster &&
-          isFingerCurved(indexTip, indexPip, indexMcp) &&
-          isFingerCurved(middleTip, middlePip, middleMcp) &&
-          dThumbIndex > 0.38 && dThumbIndex < 1.05) {
-        return { id: 'drink', confidence: 0.87 };
-      }
-
-      // 16. Hooked Index -> Come here
-      if (extCount === 0 && !thumbExt &&
-          isFingerCurved(indexTip, indexPip, indexMcp) &&
-          !isFingerCurved(middleTip, middlePip, middleMcp)) {
-        return { id: 'come', confidence: 0.86 };
-      }
-
-      // 17. Closed Fists -> Bathroom (T-fist) / Sorry (horizontal fist) / Pain (upright fist)
-      if (extCount === 0 && !thumbExt) {
-        if (thumbBetweenIndexMiddle) {
-          return { id: 'bathroom', confidence: 0.88 };
-        }
-        if (isHorizontal) {
-          return { id: 'sorry', confidence: 0.88 };
-        }
-        return { id: 'pain', confidence: 0.90 };
-      }
-
-      return null;
+    function sendTestNtfy() {
+      sendNtfyNotification('Test Alert from SignBridge AI — Your ntfy emergency notifications are working!', { force: true });
     }
 
     /*************************************************************************
-     * 7. SPEECH SYNTHESIS (TTS) & EMERGENCY SOS
+     * 8. PERSISTENT 8 QUICK-SOS BUTTONS HANDLER
      *************************************************************************/
-    function speakText(text, forceLang = null) {
-      if (!state.voiceEnabled) return;
-      if (!('speechSynthesis' in window)) {
-        showToast('Speech synthesis not supported in this browser.', 'warn');
-        return;
-      }
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        const targetLang = forceLang || (state.lang === 'hi' ? 'hi-IN' : 'en-US');
-        utter.lang = targetLang;
-        utter.rate = 1.0;
-        utter.pitch = 1.0;
-
-        // Pick best matching voice if available
-        const voices = window.speechSynthesis.getVoices();
-        const matched = voices.find(v => v.lang.toLowerCase().startsWith(targetLang.slice(0, 2)));
-        if (matched) utter.voice = matched;
-
-        window.speechSynthesis.speak(utter);
-      } catch (err) {
-        console.error('TTS error:', err);
-      }
+    function renderSosButtons() {
+      const grid = document.getElementById('sosGrid');
+      grid.innerHTML = SOS_BUTTONS.map(btn => {
+        const label = state.lang === 'hi' ? btn.hi : btn.en;
+        return `
+          <button onclick="triggerSosButton('${btn.id}')"
+            class="flex items-center justify-center sm:justify-start gap-2 px-3 py-2.5 rounded-xl border text-white text-xs sm:text-sm font-bold shadow-md active:scale-95 transition ${btn.color}">
+            <span class="text-base shrink-0">${btn.icon}</span>
+            <span class="truncate">${label}</span>
+          </button>`;
+      }).join('');
     }
 
-    function toggleVoiceOutput() {
-      state.voiceEnabled = !state.voiceEnabled;
-      const btn = document.getElementById('voiceToggleBtn');
-      const icon = document.getElementById('voiceIcon');
-      const badge = document.getElementById('voiceStateBadge');
+    function triggerSosButton(sosId) {
+      const btn = SOS_BUTTONS.find(b => b.id === sosId);
+      if (!btn) return;
 
-      if (state.voiceEnabled) {
-        btn.className = 'flex items-center gap-2 px-3 py-2 rounded-xl border transition font-semibold text-xs sm:text-sm bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25';
-        icon.textContent = '🔊';
-        badge.textContent = 'ON';
-        badge.className = 'px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-500 text-slate-950';
-        showToast(state.lang === 'hi' ? 'वॉइस आउटपुट चालू किया गया' : 'Voice output enabled', 'success');
+      const displayMsg = state.lang === 'hi' ? `${btn.hi} (${btn.en})` : `${btn.en} (${btn.hi})`;
+      const spokenMsg = state.lang === 'hi' ? btn.hi : btn.en;
+
+      // 1. Show Emergency Banner
+      showEmergencyBanner(displayMsg);
+
+      // 2. Speak aloud (if Voice ON)
+      speakText(spokenMsg);
+
+      // 3. Log in history
+      addHistoryEntry(btn.en, btn.hi, 'SOS');
+
+      // 4. Send instant ntfy.sh push notification (if enabled)
+      sendNtfyNotification(`SOS ALERT: ${btn.en} (${btn.hi})`);
+
+      // 5. AUTOMATICALLY switch to Voice/Text -> Sign tab, populate input, and play the matching Sign animation!
+      switchTab('reverse');
+      document.getElementById('reverseInput').value = spokenMsg;
+      const mappedSign = ALL_REVERSE_SIGNS.find(s => s.id === btn.signId);
+      if (mappedSign) {
+        loadSingleDefinedSignInPlayer(mappedSign, btn.en, btn.hi);
       } else {
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-        btn.className = 'flex items-center gap-2 px-3 py-2 rounded-xl border transition font-semibold text-xs sm:text-sm bg-slate-800 border-slate-700 text-slate-400 hover:bg-slate-700';
-        icon.textContent = '🔇';
-        badge.textContent = 'OFF';
-        badge.className = 'px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-slate-600 text-slate-200';
-        showToast(state.lang === 'hi' ? 'वॉइस आउटपुट बंद किया गया' : 'Voice output muted', 'info');
+        translateTextToSign();
       }
     }
 
-    function triggerEmergencySOS(enText, hiText) {
+    function showEmergencyBanner(text) {
       const banner = document.getElementById('emergencyBanner');
-      const bannerText = document.getElementById('emergencyBannerText');
-      const msg = state.lang === 'hi' ? `${hiText} (${enText})` : `${enText} (${hiText})`;
-      bannerText.textContent = msg;
+      document.getElementById('emergencyBannerText').textContent = text;
       banner.classList.remove('hidden');
-
-      // Always speak SOS even if muted? Respect voice toggle, but notify if muted
-      if (state.voiceEnabled) {
-        speakText(state.lang === 'hi' ? hiText : enText);
-      } else {
-        showToast(state.lang === 'hi' ? 'वॉइस बंद है — अलर्ट बैनर दिखाया गया' : 'Voice is muted — visual SOS banner shown', 'warn');
-      }
-
-      // Auto-dismiss after 7 seconds
       clearTimeout(window._sosTimer);
-      window._sosTimer = setTimeout(dismissEmergencyBanner, 7000);
+      window._sosTimer = setTimeout(dismissEmergencyBanner, 6500);
     }
 
     function dismissEmergencyBanner() {
@@ -1490,41 +1046,93 @@
     }
 
     /*************************************************************************
-     * 8. CAMERA & MEDIAPIPE HANDS INTEGRATION
+     * 9. STRICT ORIENTATION-INDEPENDENT 7-SIGN GEOMETRY CLASSIFIER
+     * Works identically for Left/Right hand & Palm/Back facing camera.
      *************************************************************************/
-    const HAND_CONNECTIONS_LIST = [
-      [0,1],[1,2],[2,3],[3,4],
-      [0,5],[5,6],[6,7],[7,8],
-      [5,9],[9,10],[10,11],[11,12],
-      [9,13],[13,14],[14,15],[15,16],
-      [13,17],[17,18],[18,19],[19,20],
-      [0,17]
+    function dist2D(a, b) {
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    }
+
+    function getFingerStates(lm) {
+      const wrist = lm[0];
+
+      // Distance-based extension check for Index, Middle, Ring, Pinky
+      const isExt = (tipIdx, pipIdx, mcpIdx) => {
+        const dTipWrist = dist2D(lm[tipIdx], wrist);
+        const dPipWrist = dist2D(lm[pipIdx], wrist);
+        const dTipMcp = dist2D(lm[tipIdx], lm[mcpIdx]);
+        const dPipMcp = dist2D(lm[pipIdx], lm[mcpIdx]);
+        return (dTipWrist > dPipWrist * 1.12) && (dTipMcp > dPipMcp * 1.15);
+      };
+
+      // Distance-based extension check for Thumb (completely orientation-independent)
+      const thumbExt =
+        (dist2D(lm[4], lm[17]) > dist2D(lm[3], lm[17]) * 1.08) &&
+        (dist2D(lm[4], lm[5])  > dist2D(lm[2], lm[5])  * 0.88) &&
+        (dist2D(lm[4], wrist)  > dist2D(lm[2], wrist)  * 1.15);
+
+      return [
+        thumbExt ? 1 : 0,
+        isExt(8, 6, 5) ? 1 : 0,
+        isExt(12, 10, 9) ? 1 : 0,
+        isExt(16, 14, 13) ? 1 : 0,
+        isExt(20, 18, 17) ? 1 : 0
+      ];
+    }
+
+    function classifyExact7Signs(bits) {
+      const key = bits.join(',');
+      switch (key) {
+        case '1,1,1,1,1': return EXACT_7_SIGNS[0]; // 5 Fingers Straight -> I need help
+        case '0,1,1,1,1': return EXACT_7_SIGNS[1]; // 4 Fingers Up -> I am in pain
+        case '0,1,1,1,0':
+        case '0,0,1,1,1': return EXACT_7_SIGNS[2]; // 3 Continuous Fingers -> I need water
+        case '0,1,1,0,0': return EXACT_7_SIGNS[3]; // 2 Continuous Fingers -> Please take me to toilet
+        case '0,1,0,0,0': return EXACT_7_SIGNS[4]; // 1 Finger Up (Index) -> I need medicine
+        case '1,0,0,0,0': return EXACT_7_SIGNS[5]; // Thumb Only -> I am OK
+        case '1,0,0,0,1': return EXACT_7_SIGNS[6]; // Thumb + Little Finger -> Please call
+        default: return null;
+      }
+    }
+
+    function updateFingerPills(bits) {
+      const ids = ['pillThumb', 'pillIndex', 'pillMiddle', 'pillRing', 'pillPinky'];
+      ids.forEach((id, idx) => {
+        const el = document.getElementById(id);
+        const on = bits && bits[idx] === 1;
+        el.className = on
+          ? 'flex-1 text-center py-1 rounded-lg text-[11px] font-extrabold bg-emerald-500 text-slate-950 border border-emerald-300 shadow transition'
+          : 'flex-1 text-center py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700 transition';
+      });
+    }
+
+    /*************************************************************************
+     * 10. MEDIAPIPE HANDS CAMERA LOOP & 7-FRAME STABILITY BUFFER
+     *************************************************************************/
+    const HAND_CONNECTIONS = [
+      [0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],
+      [5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],
+      [13,17],[17,18],[18,19],[19,20],[0,17]
     ];
 
-    function drawHandLandmarksOnCanvas(ctx, landmarks, width, height) {
-      // Draw skeletal connections
-      ctx.strokeStyle = '#38bdf8';
+    function drawHandSkeleton(ctx, lm, w, h) {
+      ctx.strokeStyle = '#34d399';
       ctx.lineWidth = 3;
       ctx.lineCap = 'round';
-      for (const [startIdx, endIdx] of HAND_CONNECTIONS_LIST) {
-        const a = landmarks[startIdx];
-        const b = landmarks[endIdx];
+      for (const [a, b] of HAND_CONNECTIONS) {
         ctx.beginPath();
-        ctx.moveTo(a.x * width, a.y * height);
-        ctx.lineTo(b.x * width, b.y * height);
+        ctx.moveTo(lm[a].x * w, lm[a].y * h);
+        ctx.lineTo(lm[b].x * w, lm[b].y * h);
         ctx.stroke();
       }
-
-      // Draw 21 landmark dots
-      for (let i = 0; i < landmarks.length; i++) {
-        const pt = landmarks[i];
+      for (let i = 0; i < lm.length; i++) {
         const isTip = [4, 8, 12, 16, 20].includes(i);
         ctx.beginPath();
-        ctx.arc(pt.x * width, pt.y * height, isTip ? 6 : 4, 0, Math.PI * 2);
-        ctx.fillStyle = isTip ? '#34d399' : '#818cf8';
+        ctx.arc(lm[i].x * w, lm[i].y * h, isTip ? 6 : 4, 0, Math.PI * 2);
+        ctx.fillStyle = isTip ? '#f87171' : '#34d399';
         ctx.fill();
         ctx.lineWidth = 1.5;
-        ctx.strokeStyle = '#0f172a';
+        ctx.strokeStyle = '#020617';
         ctx.stroke();
       }
     }
@@ -1534,7 +1142,6 @@
       const ctx = canvas.getContext('2d');
       const video = document.getElementById('webcamVideo');
 
-      // Resize canvas smoothly to match video stream aspect
       const w = video.videoWidth || 640;
       const h = video.videoHeight || 480;
       if (canvas.width !== w || canvas.height !== h) {
@@ -1546,86 +1153,85 @@
       ctx.clearRect(0, 0, w, h);
       ctx.drawImage(results.image, 0, 0, w, h);
 
-      const multiHands = results.multiHandLandmarks || [];
-      document.getElementById('hudHandCount').textContent = multiHands.length;
+      const hands = results.multiHandLandmarks || [];
+      if (hands.length > 0) {
+        for (const lm of hands) drawHandSkeleton(ctx, lm, w, h);
+        const bits = getFingerStates(hands[0]);
+        updateFingerPills(bits);
 
-      if (multiHands.length > 0) {
-        // Draw all detected hands
-        for (const lm of multiHands) {
-          drawHandLandmarksOnCanvas(ctx, lm, w, h);
-        }
-
-        // Classify primary hand
-        const result = classifyHandSign(multiHands[0]);
-        handleLiveClassification(result);
+        const matchedSign = classifyExact7Signs(bits);
+        processStabilityBuffer(matchedSign);
       } else {
-        handleLiveClassification(null);
+        updateFingerPills([0, 0, 0, 0, 0]);
+        processStabilityBuffer(null);
       }
-
       ctx.restore();
     }
 
-    function handleLiveClassification(result) {
-      const now = performance.now();
-      const holdBar = document.getElementById('holdProgressBar');
-      const holdPctText = document.getElementById('holdPercentText');
-
-      if (!result) {
-        state.candidateSignId = null;
-        holdBar.style.width = '0%';
-        holdPctText.textContent = '0%';
+    function processStabilityBuffer(signObj) {
+      if (!signObj) {
+        state.stabilitySignId = null;
+        state.stabilityFrames = 0;
         document.getElementById('hudSignEn').textContent = '—';
         document.getElementById('hudSignHi').textContent = '—';
-        document.getElementById('hudConfidence').textContent = '0%';
+        document.getElementById('hudFrames').textContent = '0/7';
         return;
       }
 
-      const signObj = SIGNS_DB.find(s => s.id === result.id);
-      if (!signObj) return;
-
-      const confPct = Math.round(result.confidence * 100);
-      document.getElementById('hudSignEn').textContent = signObj.en;
-      document.getElementById('hudSignHi').textContent = signObj.hi;
-      document.getElementById('hudConfidence').textContent = `${confPct}%`;
-      updateCurrentSignCard(signObj, confPct);
-
-      // Stability / Hold timer check
-      if (state.candidateSignId !== signObj.id) {
-        state.candidateSignId = signObj.id;
-        state.candidateStartTime = now;
+      if (state.stabilitySignId === signObj.id) {
+        state.stabilityFrames = Math.min(state.requiredFrames, state.stabilityFrames + 1);
+      } else {
+        state.stabilitySignId = signObj.id;
+        state.stabilityFrames = 1;
       }
 
-      const elapsed = now - state.candidateStartTime;
-      const progress = Math.min(100, Math.round((elapsed / state.holdDurationMs) * 100));
-      holdBar.style.width = `${progress}%`;
-      holdPctText.textContent = `${progress}%`;
+      document.getElementById('hudSignEn').textContent = signObj.en;
+      document.getElementById('hudSignHi').textContent = signObj.hi;
+      document.getElementById('hudFrames').textContent = `${state.stabilityFrames}/${state.requiredFrames}`;
 
-      if (elapsed >= state.holdDurationMs) {
-        // Check cooldown so holding the same sign doesn't spam
-        if (state.lastConfirmedSignId !== signObj.id || (now - state.lastConfirmedTime) > state.cooldownMs) {
-          confirmDetectedSign(signObj, confPct);
-          state.lastConfirmedSignId = signObj.id;
-          state.lastConfirmedTime = now;
-          state.candidateStartTime = now; // Reset hold bar
+      // Lock in after 7 consecutive matching frames
+      if (state.stabilityFrames >= state.requiredFrames) {
+        const now = Date.now();
+        if (state.lastLockedSignId !== signObj.id || (now - state.lastLockedTime) > state.speechCooldownMs) {
+          state.lastLockedSignId = signObj.id;
+          state.lastLockedTime = now;
+          onSignLockedIn(signObj, 'Camera');
         }
       }
     }
 
+    function onSignLockedIn(signObj, source = 'Camera') {
+      state.currentDetected = signObj;
+      document.getElementById('mainDetectedEn').textContent = signObj.en;
+      document.getElementById('mainDetectedHi').textContent = signObj.hi;
+      document.getElementById('detectedSvgBox').innerHTML = renderHandSVG(signObj.pose, signObj.motion);
+      document.getElementById('detectedFingerBadge').textContent = state.lang === 'hi' ? signObj.comboHi : signObj.combo;
+      document.getElementById('detectedFingerBadge').className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+
+      // Speak aloud if Voice is ON
+      speakText(state.lang === 'hi' ? signObj.hi : signObj.en);
+
+      // Show banner
+      showEmergencyBanner(`${signObj.en} — ${signObj.hi}`);
+
+      // Add to history
+      addHistoryEntry(signObj.en, signObj.hi, source);
+
+      // Send ntfy notification with 6-second cooldown per identical sign
+      sendNtfyNotification(`Hand Sign Detected: ${signObj.en} (${signObj.hi})`, { cooldownKey: signObj.id });
+    }
+
     async function startCamera() {
-      const overlay = document.getElementById('cameraOverlay');
       const statusDot = document.getElementById('camStatusDot');
       const statusText = document.getElementById('camStatusText');
-      const startBtn = document.getElementById('startCamBtn');
-      const stopBtn = document.getElementById('stopCamBtn');
-      const liveHud = document.getElementById('liveHud');
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showCameraFallbackError('Camera API unavailable in this browser. Use the Simulate Sign bar below!');
+        showToast('Camera unavailable. Use the 7-Sign Simulator below.', 'warn');
         return;
       }
 
       try {
-        statusText.textContent = state.lang === 'hi' ? 'कैमरा और AI मॉडल लोड हो रहा है...' : 'Loading camera & AI Hand Tracker...';
+        statusText.textContent = state.lang === 'hi' ? 'कैमरा लोड हो रहा है...' : 'Loading camera & MediaPipe Hands...';
         statusDot.className = 'h-2.5 w-2.5 rounded-full bg-amber-400 animate-pulse';
 
         const video = document.getElementById('webcamVideo');
@@ -1637,16 +1243,12 @@
         video.srcObject = stream;
         await video.play();
 
-        if (typeof Hands === 'undefined') {
-          throw new Error('MediaPipe Hands library failed to load from CDN.');
-        }
-
         if (!state.handsInstance) {
           state.handsInstance = new Hands({
             locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
           });
           state.handsInstance.setOptions({
-            maxNumHands: 2,
+            maxNumHands: 1,
             modelComplexity: 1,
             minDetectionConfidence: 0.65,
             minTrackingConfidence: 0.6
@@ -1655,45 +1257,26 @@
         }
 
         state.cameraRunning = true;
-        overlay.classList.add('hidden');
-        liveHud.classList.remove('hidden');
-        startBtn.classList.add('hidden');
-        stopBtn.classList.remove('hidden');
+        document.getElementById('cameraOverlay').classList.add('hidden');
+        document.getElementById('liveHud').classList.remove('hidden');
+        document.getElementById('startCamBtn').classList.add('hidden');
+        document.getElementById('stopCamBtn').classList.remove('hidden');
         statusDot.className = 'h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse';
         statusText.textContent = state.lang === 'hi' ? 'लाइव ट्रैकिंग चालू है' : 'Live Hand Tracking Active';
 
-        // Animation frame loop feeding video frames into MediaPipe Hands
-        async function processFrame() {
+        async function loop() {
           if (!state.cameraRunning) return;
           if (video.readyState >= 2 && state.handsInstance) {
-            try {
-              await state.handsInstance.send({ image: video });
-            } catch (e) {
-              // Ignore transient frame errors
-            }
+            try { await state.handsInstance.send({ image: video }); } catch (e) {}
           }
-          requestAnimationFrame(processFrame);
+          requestAnimationFrame(loop);
         }
-        requestAnimationFrame(processFrame);
-
+        requestAnimationFrame(loop);
       } catch (err) {
-        console.error('Camera init error:', err);
+        console.error(err);
         stopCamera();
-        const msg = state.lang === 'hi'
-          ? 'कैमरा एक्सेस नहीं मिला। कृपया नीचे दिए गए "सिमुलेट साइन" बटन से टेस्ट करें!'
-          : 'Camera access denied or unavailable. You can still test everything using the Simulate Sign bar below!';
-        showCameraFallbackError(msg);
+        showToast('Camera permission denied or unavailable. Use the Simulator below!', 'warn');
       }
-    }
-
-    function showCameraFallbackError(msg) {
-      const overlay = document.getElementById('cameraOverlay');
-      overlay.classList.remove('hidden');
-      document.getElementById('overlayTitle').textContent = state.lang === 'hi' ? 'कैमरा उपलब्ध नहीं है' : 'Camera Unavailable';
-      document.getElementById('overlayDesc').textContent = msg;
-      document.getElementById('camStatusDot').className = 'h-2.5 w-2.5 rounded-full bg-rose-500';
-      document.getElementById('camStatusText').textContent = state.lang === 'hi' ? 'कैमरा बंद / उपलब्ध नहीं' : 'Camera Unavailable — Demo Mode Ready';
-      showToast(msg, 'warn');
     }
 
     function stopCamera() {
@@ -1702,157 +1285,89 @@
         state.videoStream.getTracks().forEach(t => t.stop());
         state.videoStream = null;
       }
-      const video = document.getElementById('webcamVideo');
-      video.srcObject = null;
-
+      document.getElementById('webcamVideo').srcObject = null;
       document.getElementById('cameraOverlay').classList.remove('hidden');
       document.getElementById('liveHud').classList.add('hidden');
       document.getElementById('startCamBtn').classList.remove('hidden');
       document.getElementById('stopCamBtn').classList.add('hidden');
       document.getElementById('camStatusDot').className = 'h-2.5 w-2.5 rounded-full bg-slate-500';
       document.getElementById('camStatusText').textContent = I18N[state.lang].camReady;
-      document.getElementById('holdProgressBar').style.width = '0%';
-      document.getElementById('holdPercentText').textContent = '0%';
+      updateFingerPills([0, 0, 0, 0, 0]);
     }
 
     /*************************************************************************
-     * 9. SIGN CONFIRMATION, SIMULATE BAR & SENTENCE BUILDER
+     * 11. SIMULATOR, DETECTED CARD ACTIONS & HISTORY LOG
      *************************************************************************/
-    function updateCurrentSignCard(signObj, confPct) {
-      document.getElementById('mainDetectedEn').textContent = signObj.en;
-      document.getElementById('mainDetectedHi').textContent = signObj.hi;
-      document.getElementById('confidenceBar').style.width = `${confPct}%`;
-      document.getElementById('confidenceText').textContent = `${confPct}%`;
-      document.getElementById('detectedSvgBox').innerHTML = renderHandSVG(signObj.pose, signObj.motion);
-
-      const catBadge = document.getElementById('signCategoryBadge');
-      if (signObj.category === 'emergency') {
-        catBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-500/20 text-red-300 border border-red-500/40';
-        catBadge.textContent = '🚨 Emergency';
-      } else if (signObj.category === 'daily') {
-        catBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/40';
-        catBadge.textContent = '☀️ Daily';
-      } else {
-        catBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-        catBadge.textContent = '💬 Response';
-      }
-    }
-
-    function confirmDetectedSign(signObj, confPct = 98) {
-      updateCurrentSignCard(signObj, confPct);
-      state.transcript.push(signObj);
-      renderTranscript();
-
-      // Speak aloud if Voice Output is ON
-      speakText(state.lang === 'hi' ? signObj.hi : signObj.en);
-
-      // Flash emergency banner if emergency sign
-      if (signObj.id === 'help' || signObj.id === 'emergency') {
-        const banner = document.getElementById('emergencyBanner');
-        document.getElementById('emergencyBannerText').textContent = `${signObj.en} — ${signObj.hi}`;
-        banner.classList.remove('hidden');
-        clearTimeout(window._sosTimer);
-        window._sosTimer = setTimeout(dismissEmergencyBanner, 5000);
-      }
-    }
-
-    function simulateSignById(id) {
-      const signObj = SIGNS_DB.find(s => s.id === id);
-      if (!signObj) return;
-
-      // Animate progress bar briefly for visual feedback
-      const holdBar = document.getElementById('holdProgressBar');
-      const holdPct = document.getElementById('holdPercentText');
-      holdBar.style.width = '100%';
-      holdPct.textContent = '100%';
-      setTimeout(() => {
-        if (!state.cameraRunning) {
-          holdBar.style.width = '0%';
-          holdPct.textContent = '0%';
-        }
-      }, 450);
-
-      confirmDetectedSign(signObj, 99);
-    }
-
     function renderSimulateBar() {
-      const container = document.getElementById('simulateSignBar');
-      container.innerHTML = SIGNS_DB.map(sign => {
-        const isEmg = sign.category === 'emergency';
-        const label = state.lang === 'hi' ? sign.hi : sign.en;
-        return `
-          <button onclick="simulateSignById('${sign.id}')"
-            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition active:scale-95 border ${
-              isEmg
-                ? 'bg-red-950/40 hover:bg-red-900/60 text-red-200 border-red-500/30'
-                : 'bg-slate-800/80 hover:bg-indigo-600/30 text-slate-200 border-slate-700'
-            }">
-            ${isEmg ? '🚨 ' : ''}${label}
-          </button>`;
-      }).join('');
+      const bar = document.getElementById('simulateSignBar');
+      bar.innerHTML = EXACT_7_SIGNS.map(sign => `
+        <button onclick="simulateSign('${sign.id}')"
+          class="p-2.5 rounded-xl bg-slate-950 hover:bg-emerald-600/20 border border-slate-800 hover:border-emerald-500/50 text-left transition active:scale-95">
+          <p class="text-[10px] font-bold uppercase text-emerald-400 truncate">${state.lang === 'hi' ? sign.comboHi : sign.combo}</p>
+          <p class="text-xs font-extrabold text-white truncate mt-0.5">${state.lang === 'hi' ? sign.hi : sign.en}</p>
+        </button>`).join('');
     }
 
-    function renderTranscript() {
-      const box = document.getElementById('transcriptBox');
-      const countBadge = document.getElementById('wordCountBadge');
-      countBadge.textContent = `${state.transcript.length} ${state.lang === 'hi' ? 'संकेत' : 'signs'}`;
+    function simulateSign(id) {
+      const sign = EXACT_7_SIGNS.find(s => s.id === id);
+      if (!sign) return;
+      updateFingerPills(sign.bits);
+      onSignLockedIn(sign, 'Simulator');
+    }
 
-      if (state.transcript.length === 0) {
-        box.innerHTML = `<p class="text-xs sm:text-sm text-slate-500 italic">${I18N[state.lang].emptyTranscript}</p>`;
+    function speakCurrentDetected() {
+      if (!state.currentDetected) {
+        showToast('No sign detected yet.', 'info');
         return;
       }
-
-      box.innerHTML = state.transcript.map((item, idx) => {
-        const text = state.lang === 'hi' ? item.hi : item.en;
-        const isEmg = item.category === 'emergency';
-        return `
-          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border ${
-            isEmg
-              ? 'bg-red-500/15 border-red-500/40 text-red-200'
-              : 'bg-indigo-500/15 border-indigo-500/40 text-indigo-100'
-          }">
-            <span>${text}</span>
-            <button onclick="removeTranscriptIndex(${idx})" class="text-slate-400 hover:text-white ml-0.5 text-[11px]">✕</button>
-          </span>`;
-      }).join('');
-      box.scrollTop = box.scrollHeight;
+      speakText(state.lang === 'hi' ? state.currentDetected.hi : state.currentDetected.en);
     }
 
-    function removeTranscriptIndex(idx) {
-      state.transcript.splice(idx, 1);
-      renderTranscript();
-    }
-
-    function undoLastSign() {
-      if (state.transcript.length === 0) return;
-      state.transcript.pop();
-      renderTranscript();
-    }
-
-    function clearTranscript() {
-      state.transcript = [];
-      renderTranscript();
-    }
-
-    function speakFullSentence() {
-      if (state.transcript.length === 0) {
-        showToast(state.lang === 'hi' ? 'बोलने के लिए कोई वाक्य नहीं है' : 'No signs in transcript yet', 'info');
+    function sendNtfyCurrentDetected() {
+      if (!state.currentDetected) {
+        showToast('No sign detected yet.', 'info');
         return;
       }
-      const sentence = state.transcript.map(s => state.lang === 'hi' ? s.hi : s.en).join('. ');
-      if (!state.voiceEnabled) {
-        showToast(state.lang === 'hi' ? 'कृपया ऊपर से वॉइस ON करें' : 'Please turn Voice ON in the top header', 'warn');
-        return;
-      }
-      speakText(sentence);
+      sendNtfyNotification(`Emergency Sign: ${state.currentDetected.en} (${state.currentDetected.hi})`, { force: true });
     }
 
-    function copyTranscript() {
-      if (state.transcript.length === 0) {
-        showToast(state.lang === 'hi' ? 'कॉपी करने के लिए कुछ नहीं है' : 'Nothing to copy yet', 'info');
+    function addHistoryEntry(en, hi, source) {
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      state.history.unshift({ en, hi, source, time });
+      if (state.history.length > 30) state.history.pop();
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const box = document.getElementById('historyBox');
+      if (state.history.length === 0) {
+        box.innerHTML = `<p class="text-xs text-slate-500 italic">${I18N[state.lang].emptyHistory}</p>`;
         return;
       }
-      const text = state.transcript.map(s => state.lang === 'hi' ? s.hi : s.en).join(' ');
+      box.innerHTML = state.history.map(item => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800">
+          <div class="min-w-0">
+            <p class="text-xs sm:text-sm font-bold text-white truncate">${state.lang === 'hi' ? item.hi : item.en}</p>
+            <p class="text-[11px] text-slate-400 truncate">${state.lang === 'hi' ? item.en : item.hi}</p>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${item.source === 'SOS' ? 'bg-red-500/20 text-red-300' : 'bg-emerald-500/15 text-emerald-300'}">${item.source}</span>
+            <p class="text-[10px] text-slate-500 mt-0.5">${item.time}</p>
+          </div>
+        </div>`).join('');
+    }
+
+    function clearHistory() {
+      state.history = [];
+      renderHistory();
+    }
+
+    function copyHistory() {
+      if (state.history.length === 0) {
+        showToast('Nothing to copy yet.', 'info');
+        return;
+      }
+      const text = state.history.map(h => `[${h.time}] ${h.en} (${h.hi})`).join('\n');
       const ta = document.createElement('textarea');
       ta.value = text;
       ta.style.position = 'fixed';
@@ -1861,114 +1376,175 @@
       ta.select();
       try {
         document.execCommand('copy');
-        showToast(state.lang === 'hi' ? 'वाक्य कॉपी हो गया!' : 'Sentence copied to clipboard!', 'success');
+        showToast('History copied to clipboard!', 'success');
       } catch (e) {
-        showToast('Could not copy text.', 'warn');
+        showToast('Copy failed.', 'warn');
       }
       document.body.removeChild(ta);
     }
 
     /*************************************************************************
-     * 10. TAB 2: TEXT & SPEECH -> SIGN LANGUAGE (BIDIRECTIONAL REVERSE MODE)
+     * 12. SPEECH SYNTHESIS (TTS)
      *************************************************************************/
-    // Lightweight Hindi-to-Latin fallback map for fingerspelling unknown Hindi words
-    const HI_TO_LATIN = {
-      'अ':'A','आ':'A','इ':'I','ई':'I','उ':'U','ऊ':'U','ए':'E','ऐ':'E','ओ':'O','औ':'O',
-      'क':'K','ख':'K','ग':'G','घ':'G','च':'C','छ':'C','ज':'J','झ':'J','ट':'T','ठ':'T',
-      'ड':'D','ढ':'D','ण':'N','त':'T','थ':'T','द':'D','ध':'D','न':'N','प':'P','फ':'F',
-      'ब':'B','भ':'B','म':'M','य':'Y','र':'R','ल':'L','व':'V','श':'S','ष':'S','स':'S','ह':'H'
-    };
+    function speakText(text) {
+      if (!state.voiceEnabled) return;
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const targetLang = state.lang === 'hi' ? 'hi-IN' : 'en-US';
+        utter.lang = targetLang;
+        const voices = window.speechSynthesis.getVoices();
+        const matched = voices.find(v => v.lang.toLowerCase().startsWith(targetLang.slice(0, 2)));
+        if (matched) utter.voice = matched;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
 
+    function toggleVoiceOutput() {
+      state.voiceEnabled = !state.voiceEnabled;
+      const btn = document.getElementById('voiceToggleBtn');
+      const icon = document.getElementById('voiceIcon');
+      const badge = document.getElementById('voiceStateBadge');
+
+      if (state.voiceEnabled) {
+        btn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl border transition font-bold text-xs bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25';
+        icon.textContent = '🔊';
+        badge.textContent = 'ON';
+        badge.className = 'px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-emerald-500 text-slate-950';
+      } else {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        btn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl border transition font-bold text-xs bg-slate-800 border-slate-700 text-slate-400 hover:bg-slate-700';
+        icon.textContent = '🔇';
+        badge.textContent = 'OFF';
+        badge.className = 'px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-slate-600 text-slate-200';
+      }
+    }
+
+    /*************************************************************************
+     * 13. SECTION 2: VOICE / TEXT -> SIGN PLAYER (STRICTLY DEFINED SIGNS ONLY)
+     *************************************************************************/
     function tokenizeTextToSigns(rawText) {
       const cleaned = rawText.trim().toLowerCase().replace(/[.,!?;:।]/g, ' ').replace(/\s+/g, ' ');
       if (!cleaned) return [];
 
-      // Build sorted list of all keywords (longest phrases first for greedy matching)
-      const phraseMap = [];
-      for (const sign of SIGNS_DB) {
+      // Collect all keyword matches with their character index so multi-sign sentences play in order
+      const matches = [];
+      const seenSignIds = new Set();
+
+      for (const sign of ALL_REVERSE_SIGNS) {
+        let bestIdx = Infinity;
         for (const kw of sign.keywords) {
-          phraseMap.push({ kw: kw.toLowerCase(), sign });
-        }
-      }
-      phraseMap.sort((a, b) => b.kw.length - a.kw.length);
-
-      const tokens = [];
-      let remaining = cleaned;
-
-      while (remaining.length > 0) {
-        remaining = remaining.trimStart();
-        if (!remaining) break;
-
-        let matched = false;
-        for (const entry of phraseMap) {
-          if (remaining === entry.kw || remaining.startsWith(entry.kw + ' ')) {
-            tokens.push({
-              type: 'sign',
-              label: entry.sign.en,
-              subLabel: entry.sign.hi,
-              pose: entry.sign.pose,
-              motion: entry.sign.motion,
-              tip: state.lang === 'hi' ? entry.sign.poseHi : entry.sign.poseEn,
-              category: entry.sign.category
-            });
-            remaining = remaining.slice(entry.kw.length);
-            matched = true;
-            break;
+          const idx = cleaned.indexOf(kw.toLowerCase());
+          if (idx !== -1 && idx < bestIdx) {
+            bestIdx = idx;
           }
         }
-
-        if (!matched) {
-          // Extract next single word and fingerspell it letter-by-letter
-          const spaceIdx = remaining.indexOf(' ');
-          const word = spaceIdx === -1 ? remaining : remaining.slice(0, spaceIdx);
-          remaining = spaceIdx === -1 ? '' : remaining.slice(spaceIdx + 1);
-
-          // Skip ultra-common filler words if desired? Keep them fingerspelled so nothing is lost!
-          for (const ch of word) {
-            const upper = ch.toUpperCase();
-            let letter = null;
-            if (ASL_ALPHABET[upper]) {
-              letter = upper;
-            } else if (HI_TO_LATIN[ch]) {
-              letter = HI_TO_LATIN[ch];
-            }
-            if (letter && ASL_ALPHABET[letter]) {
-              tokens.push({
-                type: 'letter',
-                label: `Letter "${letter}"`,
-                subLabel: `Spelling: ${word.toUpperCase()}`,
-                pose: ASL_ALPHABET[letter],
-                motion: 'static',
-                tip: `ASL Fingerspelling — "${letter}" in "${word}"`,
-                letterChar: letter
-              });
-            }
-          }
+        if (bestIdx !== Infinity && !seenSignIds.has(sign.id)) {
+          seenSignIds.add(sign.id);
+          matches.push({ idx: bestIdx, sign });
         }
       }
-      return tokens;
+
+      matches.sort((a, b) => a.idx - b.idx);
+
+      return matches.map(({ sign }) => ({
+        id: sign.id,
+        label: sign.en,
+        subLabel: sign.hi,
+        combo: state.lang === 'hi' ? sign.comboHi : sign.combo,
+        pose: sign.pose,
+        motion: sign.motion,
+        tip: state.lang === 'hi' ? sign.poseHi : sign.poseEn
+      }));
+    }
+
+    function loadSingleDefinedSignInPlayer(sign, overrideEn = null, overrideHi = null) {
+      stopReversePlayback();
+      document.getElementById('noMatchChipsBox').classList.add('hidden');
+      state.reverseTokens = [{
+        id: sign.id,
+        label: overrideEn || sign.en,
+        subLabel: overrideHi || sign.hi,
+        combo: state.lang === 'hi' ? sign.comboHi : sign.combo,
+        pose: sign.pose,
+        motion: sign.motion,
+        tip: state.lang === 'hi' ? sign.poseHi : sign.poseEn
+      }];
+      state.reverseIndex = 0;
+      showReverseToken(0);
+    }
+
+    function showNoMatchState() {
+      stopReversePlayback();
+      state.reverseTokens = [];
+      state.reverseIndex = 0;
+
+      document.getElementById('avatarStageSvg').innerHTML = `<div class="h-24 w-24 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-4xl">⚠️</div>`;
+      document.getElementById('avatarMainLabel').textContent = I18N[state.lang].noMatchTitle;
+      document.getElementById('avatarSubLabel').textContent = I18N[state.lang].noMatchSub;
+      document.getElementById('avatarPoseTip').textContent = '';
+      document.getElementById('stageStepCounter').textContent = '0 / 0';
+
+      const badge = document.getElementById('stageModeBadge');
+      badge.textContent = 'No Match';
+      badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+
+      const chipsBox = document.getElementById('noMatchChipsBox');
+      const chips = document.getElementById('definedSignChips');
+      chips.innerHTML = ALL_REVERSE_SIGNS.map(s => `
+        <button onclick="playDefinedChip('${s.id}')"
+          class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-600 text-slate-200 hover:text-white border border-slate-700 hover:border-emerald-400 text-xs font-bold transition">
+          ${state.lang === 'hi' ? s.hi : s.en}
+        </button>`).join('');
+      chipsBox.classList.remove('hidden');
+
+      renderReverseTimeline();
+    }
+
+    function playDefinedChip(signId) {
+      const sign = ALL_REVERSE_SIGNS.find(s => s.id === signId);
+      if (!sign) return;
+      document.getElementById('reverseInput').value = state.lang === 'hi' ? sign.hi : sign.en;
+      loadSingleDefinedSignInPlayer(sign);
     }
 
     function translateTextToSign() {
       const input = document.getElementById('reverseInput').value;
-      const tokens = tokenizeTextToSigns(input);
-
-      if (tokens.length === 0) {
-        showToast(state.lang === 'hi' ? 'कृपया कोई शब्द या वाक्य लिखें' : 'Please enter or speak a phrase first', 'info');
+      if (!input.trim()) {
+        showToast('Please enter or speak a defined command first.', 'info');
         return;
       }
-
+      const tokens = tokenizeTextToSigns(input);
+      if (tokens.length === 0) {
+        showNoMatchState();
+        return;
+      }
+      document.getElementById('noMatchChipsBox').classList.add('hidden');
       stopReversePlayback();
       state.reverseTokens = tokens;
       state.reverseIndex = 0;
-      renderReverseTimeline();
       showReverseToken(0);
-      startReversePlayback();
+      if (tokens.length > 1) startReversePlayback();
     }
 
-    function useSamplePhrase(phrase) {
-      document.getElementById('reverseInput').value = phrase;
-      translateTextToSign();
+    function showReverseToken(index) {
+      if (state.reverseTokens.length === 0) return;
+      state.reverseIndex = Math.max(0, Math.min(index, state.reverseTokens.length - 1));
+      const tok = state.reverseTokens[state.reverseIndex];
+
+      document.getElementById('noMatchChipsBox').classList.add('hidden');
+      document.getElementById('avatarStageSvg').innerHTML = renderHandSVG(tok.pose, tok.motion);
+      document.getElementById('avatarMainLabel').textContent = tok.label;
+      document.getElementById('avatarSubLabel').textContent = tok.subLabel;
+      document.getElementById('avatarPoseTip').textContent = tok.tip || '';
+      document.getElementById('stageStepCounter').textContent = `${state.reverseIndex + 1} / ${state.reverseTokens.length}`;
+
+      const badge = document.getElementById('stageModeBadge');
+      badge.textContent = tok.combo || 'Defined Sign';
+      badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+
+      renderReverseTimeline();
     }
 
     function renderReverseTimeline() {
@@ -1977,46 +1553,17 @@
         container.innerHTML = `<span class="text-xs text-slate-500 italic">${I18N[state.lang].emptyTimeline}</span>`;
         return;
       }
-
       container.innerHTML = state.reverseTokens.map((tok, idx) => {
         const active = idx === state.reverseIndex;
-        const isLetter = tok.type === 'letter';
-        const pillText = isLetter ? tok.letterChar : (state.lang === 'hi' ? tok.subLabel : tok.label);
+        const txt = state.lang === 'hi' ? tok.subLabel : tok.label;
         return `
           <button onclick="jumpToReverseToken(${idx})"
             class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition border ${
               active
-                ? 'bg-indigo-600 text-white border-indigo-400 scale-105 shadow-md shadow-indigo-500/40'
-                : isLetter
-                  ? 'bg-amber-500/10 text-amber-300 border-amber-500/30 hover:bg-amber-500/20'
-                  : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'
-            }">
-            ${pillText}
-          </button>`;
+                ? 'bg-emerald-600 text-white border-emerald-400 scale-105'
+                : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'
+            }">${txt}</button>`;
       }).join('');
-    }
-
-    function showReverseToken(index) {
-      if (state.reverseTokens.length === 0) return;
-      state.reverseIndex = Math.max(0, Math.min(index, state.reverseTokens.length - 1));
-      const tok = state.reverseTokens[state.reverseIndex];
-
-      document.getElementById('avatarStageSvg').innerHTML = renderHandSVG(tok.pose, tok.motion);
-      document.getElementById('avatarMainLabel').textContent = tok.label;
-      document.getElementById('avatarSubLabel').textContent = tok.subLabel;
-      document.getElementById('avatarPoseTip').textContent = tok.tip || '';
-      document.getElementById('stageStepCounter').textContent = `${state.reverseIndex + 1} / ${state.reverseTokens.length}`;
-
-      const badge = document.getElementById('stageModeBadge');
-      if (tok.type === 'letter') {
-        badge.textContent = 'ASL Fingerspelling';
-        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
-      } else {
-        badge.textContent = '30-Sign Phrase';
-        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-      }
-
-      renderReverseTimeline();
     }
 
     function jumpToReverseToken(idx) {
@@ -2027,8 +1574,7 @@
     function stepReverse(delta) {
       if (state.reverseTokens.length === 0) return;
       stopReversePlayback();
-      const next = (state.reverseIndex + delta + state.reverseTokens.length) % state.reverseTokens.length;
-      showReverseToken(next);
+      showReverseToken((state.reverseIndex + delta + state.reverseTokens.length) % state.reverseTokens.length);
     }
 
     function startReversePlayback() {
@@ -2036,27 +1582,20 @@
       state.reversePlaying = true;
       updatePlayPauseUI();
 
-      const scheduleNext = () => {
+      const nextStep = () => {
         if (!state.reversePlaying) return;
-        const tok = state.reverseTokens[state.reverseIndex];
-        // Letters play faster than full phrase signs
-        const baseMs = tok.type === 'letter' ? 950 : 1750;
-        const delay = Math.round(baseMs / state.reverseSpeed);
-
+        const delay = Math.round(1700 / state.reverseSpeed);
         state.reverseTimer = setTimeout(() => {
           if (!state.reversePlaying) return;
           if (state.reverseIndex < state.reverseTokens.length - 1) {
             showReverseToken(state.reverseIndex + 1);
-            scheduleNext();
-          } else if (state.reverseLoop) {
-            showReverseToken(0);
-            scheduleNext();
+            nextStep();
           } else {
             stopReversePlayback();
           }
         }, delay);
       };
-      scheduleNext();
+      nextStep();
     }
 
     function stopReversePlayback() {
@@ -2066,37 +1605,19 @@
     }
 
     function toggleReversePlay() {
-      if (state.reverseTokens.length === 0) {
-        translateTextToSign();
-        return;
-      }
-      if (state.reversePlaying) {
-        stopReversePlayback();
-      } else {
-        if (state.reverseIndex >= state.reverseTokens.length - 1) {
-          showReverseToken(0);
-        }
+      if (state.reverseTokens.length === 0) { translateTextToSign(); return; }
+      if (state.reversePlaying) stopReversePlayback();
+      else {
+        if (state.reverseIndex >= state.reverseTokens.length - 1) showReverseToken(0);
         startReversePlayback();
       }
     }
 
     function updatePlayPauseUI() {
       const btn = document.getElementById('playPauseBtn');
-      if (state.reversePlaying) {
-        btn.innerHTML = `⏸ <span>${I18N[state.lang].pauseBtn}</span>`;
-      } else {
-        btn.innerHTML = `▶ <span>${I18N[state.lang].playBtn}</span>`;
-      }
-    }
-
-    function toggleReverseLoop() {
-      state.reverseLoop = !state.reverseLoop;
-      const btn = document.getElementById('loopBtn');
-      if (state.reverseLoop) {
-        btn.className = 'px-3 py-2.5 rounded-lg bg-indigo-600/30 text-indigo-200 text-xs font-bold border border-indigo-500 transition';
-      } else {
-        btn.className = 'px-3 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition';
-      }
+      btn.innerHTML = state.reversePlaying
+        ? `⏸ <span>${I18N[state.lang].pauseBtn}</span>`
+        : `▶ <span>${I18N[state.lang].playBtn}</span>`;
     }
 
     function updatePlaybackSpeed(val) {
@@ -2104,218 +1625,161 @@
       document.getElementById('speedValue').textContent = `${state.reverseSpeed.toFixed(2).replace(/\.00$/, '.0')}x`;
     }
 
-    // Web Speech API: Speech-to-Text (Microphone)
     function toggleSpeechRecognition() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
-        showToast(state.lang === 'hi'
-          ? 'इस ब्राउज़र में माइक स्पीच रिकग्निशन समर्थित नहीं है (Chrome/Edge उपयोग करें)'
-          : 'Speech Recognition not supported in this browser. Try Chrome or Edge.', 'warn');
+        showToast('Speech Recognition not supported in this browser. Try Chrome or Edge.', 'warn');
         return;
       }
-
       if (state.isListening && state.recognition) {
         state.recognition.stop();
         return;
       }
-
       try {
-        const recognition = new SpeechRec();
-        recognition.lang = state.lang === 'hi' ? 'hi-IN' : 'en-US';
-        recognition.interimResults = true;
-        recognition.continuous = false;
+        const rec = new SpeechRec();
+        rec.lang = state.lang === 'hi' ? 'hi-IN' : 'en-IN';
+        rec.interimResults = true;
+        rec.continuous = false;
 
-        recognition.onstart = () => {
-          state.isListening = true;
-          updateMicUI(true);
+        rec.onstart = () => { state.isListening = true; updateMicUI(true); };
+        rec.onresult = (e) => {
+          let str = '';
+          for (let i = 0; i < e.results.length; i++) str += e.results[i][0].transcript;
+          document.getElementById('reverseInput').value = str;
         };
-
-        recognition.onresult = (event) => {
-          let finalStr = '';
-          for (let i = 0; i < event.results.length; i++) {
-            finalStr += event.results[i][0].transcript;
-          }
-          document.getElementById('reverseInput').value = finalStr;
-        };
-
-        recognition.onerror = (event) => {
-          console.error('Speech recognition error:', event.error);
-          showToast(`Mic error: ${event.error}`, 'warn');
+        rec.onerror = (e) => {
+          showToast(`Mic error: ${e.error}`, 'warn');
           state.isListening = false;
           updateMicUI(false);
         };
-
-        recognition.onend = () => {
+        rec.onend = () => {
           state.isListening = false;
           updateMicUI(false);
-          if (document.getElementById('reverseInput').value.trim()) {
-            translateTextToSign();
-          }
+          if (document.getElementById('reverseInput').value.trim()) translateTextToSign();
         };
 
-        state.recognition = recognition;
-        recognition.start();
+        state.recognition = rec;
+        rec.start();
       } catch (err) {
         showToast('Could not start microphone.', 'warn');
-        state.isListening = false;
-        updateMicUI(false);
       }
     }
 
     function updateMicUI(listening) {
       const btn = document.getElementById('micBtn');
       const txt = document.getElementById('micBtnText');
-      if (listening) {
-        btn.className = 'relative flex-1 py-3 px-4 rounded-xl bg-red-600 hover:bg-red-500 border border-red-400 text-white font-bold text-sm transition flex items-center justify-center gap-2 sos-pulse';
-        txt.textContent = I18N[state.lang].stopMicBtn;
-      } else {
-        btn.className = 'relative flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-sm transition flex items-center justify-center gap-2';
-        txt.textContent = I18N[state.lang].startMicBtn;
-      }
+      btn.className = listening
+        ? 'flex-1 py-3 px-4 rounded-xl bg-red-600 hover:bg-red-500 border border-red-400 text-white font-bold text-sm transition flex items-center justify-center gap-2 sos-pulse'
+        : 'flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-sm transition flex items-center justify-center gap-2';
+      txt.textContent = listening ? I18N[state.lang].stopMicBtn : I18N[state.lang].startMicBtn;
     }
 
     /*************************************************************************
-     * 11. TAB 3: 30-SIGN VISUAL DICTIONARY & PRACTICE GUIDE
+     * 14. SECTION 3: SIGN GUIDE (EXACT 7 SIGNS ONLY)
      *************************************************************************/
-    function setDictFilter(cat) {
-      state.dictFilter = cat;
-      document.querySelectorAll('.dict-filter-btn').forEach(btn => {
-        const active = btn.dataset.filter === cat;
-        btn.className = active
-          ? 'dict-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold transition bg-indigo-600 text-white'
-          : 'dict-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold transition bg-slate-800 text-slate-300 hover:bg-slate-700';
-      });
-      renderDictionary();
+    function renderGuide() {
+      const grid = document.getElementById('guideGrid');
+      grid.innerHTML = EXACT_7_SIGNS.map((sign, idx) => `
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/50 p-4 flex flex-col justify-between gap-3 transition shadow-lg">
+          <div class="flex items-start gap-3.5">
+            <div class="h-20 w-20 shrink-0 rounded-xl bg-slate-950 border border-slate-800 p-1.5 flex items-center justify-center">
+              ${renderHandSVG(sign.pose, 'static')}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 truncate">
+                  ${state.lang === 'hi' ? sign.comboHi : sign.combo}
+                </span>
+                <span class="text-[11px] font-bold text-slate-500">#${idx + 1}</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-extrabold text-white leading-snug">${sign.en}</h3>
+              <p class="text-xs sm:text-sm font-medium text-emerald-300">${sign.hi}</p>
+            </div>
+          </div>
+
+          <p class="text-xs text-slate-400 bg-slate-950 rounded-xl p-2.5 border border-slate-800 leading-relaxed">
+            ✋ ${state.lang === 'hi' ? sign.poseHi : sign.poseEn}
+          </p>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="speakGuideSign('${sign.id}')" class="py-2 px-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-200 border border-emerald-500/30 text-xs font-bold transition">
+              🔊 ${I18N[state.lang].speakBtn}
+            </button>
+            <button onclick="playGuideSign('${sign.id}')" class="py-2 px-3 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/35 text-cyan-200 border border-cyan-500/30 text-xs font-bold transition">
+              ✋ ${I18N[state.lang].playSignBtn}
+            </button>
+          </div>
+        </div>`).join('');
     }
 
-    function renderDictionary() {
-      const query = (document.getElementById('dictSearch').value || '').trim().toLowerCase();
-      const grid = document.getElementById('dictionaryGrid');
-
-      const filtered = SIGNS_DB.filter(sign => {
-        const matchesCat = state.dictFilter === 'all' || sign.category === state.dictFilter;
-        const matchesQuery = !query ||
-          sign.en.toLowerCase().includes(query) ||
-          sign.hi.toLowerCase().includes(query) ||
-          sign.keywords.some(k => k.toLowerCase().includes(query));
-        return matchesCat && matchesQuery;
-      });
-
-      if (filtered.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full text-center py-12 text-slate-400 text-sm">
-            No matching signs found for "${query}".
-          </div>`;
-        return;
-      }
-
-      grid.innerHTML = filtered.map((sign, i) => {
-        const isEmg = sign.category === 'emergency';
-        const catColor = isEmg
-          ? 'bg-red-500/15 text-red-300 border-red-500/30'
-          : sign.category === 'daily'
-            ? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
-            : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
-        const poseTip = state.lang === 'hi' ? sign.poseHi : sign.poseEn;
-
-        return `
-          <div class="rounded-2xl bg-slate-900 border border-slate-800 hover:border-indigo-500/50 p-4 flex flex-col justify-between gap-3 transition shadow-lg">
-            <div class="flex items-start gap-3.5">
-              <div class="h-20 w-20 shrink-0 rounded-xl bg-slate-950 border border-slate-800 p-1.5 flex items-center justify-center">
-                ${renderHandSVG(sign.pose, 'static')}
-              </div>
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center justify-between gap-1 mb-1">
-                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase border ${catColor}">
-                    ${sign.category}
-                  </span>
-                  <span class="text-[11px] font-bold text-slate-500">#${SIGNS_DB.indexOf(sign) + 1}</span>
-                </div>
-                <h3 class="text-sm sm:text-base font-extrabold text-white leading-snug">${sign.en}</h3>
-                <p class="text-xs sm:text-sm font-medium text-indigo-300">${sign.hi}</p>
-              </div>
-            </div>
-
-            <p class="text-xs text-slate-400 bg-slate-950/70 rounded-xl p-2.5 border border-slate-800/80 leading-relaxed">
-              <span class="font-bold text-slate-300">✋ Pose:</span> ${poseTip}
-            </p>
-
-            <div class="grid grid-cols-2 gap-2 pt-1">
-              <button onclick="playSignFromDict('${sign.id}')" class="py-2 px-3 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/35 text-indigo-200 border border-indigo-500/30 text-xs font-bold transition">
-                ▶ Animate
-              </button>
-              <button onclick="speakSignFromDict('${sign.id}')" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition">
-                🔊 Speak
-              </button>
-            </div>
-          </div>`;
-      }).join('');
+    function speakGuideSign(id) {
+      const sign = EXACT_7_SIGNS.find(s => s.id === id);
+      if (sign) speakText(state.lang === 'hi' ? sign.hi : sign.en);
     }
 
-    function playSignFromDict(id) {
-      const sign = SIGNS_DB.find(s => s.id === id);
+    function playGuideSign(id) {
+      const sign = EXACT_7_SIGNS.find(s => s.id === id);
       if (!sign) return;
       switchTab('reverse');
       document.getElementById('reverseInput').value = state.lang === 'hi' ? sign.hi : sign.en;
-      translateTextToSign();
+      loadSingleDefinedSignInPlayer(sign);
     }
 
-    function speakSignFromDict(id) {
-      const sign = SIGNS_DB.find(s => s.id === id);
-      if (!sign) return;
-      if (!state.voiceEnabled) {
-        showToast(state.lang === 'hi' ? 'कृपया ऊपर से वॉइस ON करें' : 'Turn Voice ON in the header to hear audio', 'warn');
-        return;
-      }
-      speakText(state.lang === 'hi' ? sign.hi : sign.en);
+    function speakGuideSign(id) {
+      const sign = EXACT_7_SIGNS.find(s => s.id === id);
+      if (sign) speakText(state.lang === 'hi' ? sign.hi : sign.en);
+    }
+
+    function testNtfyGuideSign(id) {
+      const sign = EXACT_7_SIGNS.find(s => s.id === id);
+      if (sign) sendNtfyNotification(`Sign Guide Alert: ${sign.en} (${sign.hi})`, { force: true });
     }
 
     /*************************************************************************
-     * 12. NAVIGATION, LANGUAGE SWITCHING & TOASTS
+     * 15. TABS, LANGUAGE & TOASTS
      *************************************************************************/
     function switchTab(tab) {
       state.activeTab = tab;
       const panels = {
         camera: document.getElementById('panelCamera'),
         reverse: document.getElementById('panelReverse'),
-        dictionary: document.getElementById('panelDictionary')
+        guide: document.getElementById('panelGuide')
       };
       const btns = {
         camera: document.getElementById('tabBtnCamera'),
         reverse: document.getElementById('tabBtnReverse'),
-        dictionary: document.getElementById('tabBtnDict')
+        guide: document.getElementById('tabBtnGuide')
       };
-
       for (const key of Object.keys(panels)) {
-        const isActive = key === tab;
-        panels[key].classList.toggle('hidden', !isActive);
-        btns[key].setAttribute('aria-selected', isActive ? 'true' : 'false');
-        btns[key].className = isActive
-          ? 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-indigo-600 text-white shadow-lg shadow-indigo-600/25'
-          : 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-400 hover:text-white hover:bg-slate-800/80';
+        const active = key === tab;
+        panels[key].classList.toggle('hidden', !active);
+        btns[key].setAttribute('aria-selected', active ? 'true' : 'false');
+        btns[key].className = active
+          ? 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-emerald-600 text-white shadow-lg shadow-emerald-600/25'
+          : 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-400 hover:text-white hover:bg-slate-800';
       }
     }
 
     function setLanguage(lang) {
       state.lang = lang;
       document.getElementById('langEnBtn').className = lang === 'en'
-        ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-indigo-600 text-white shadow'
+        ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-600 text-white shadow'
         : 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white';
       document.getElementById('langHiBtn').className = lang === 'hi'
-        ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-indigo-600 text-white shadow'
+        ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-600 text-white shadow'
         : 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white';
 
-      document.getElementById('speechLangTag').textContent = lang === 'hi' ? 'hi-IN' : 'en-US';
+      document.getElementById('speechLangTag').textContent = lang === 'hi' ? 'hi-IN' : 'en-IN';
 
-      // Update all data-i18n elements
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
         if (I18N[lang][key]) el.textContent = I18N[lang][key];
       });
 
+      renderSosButtons();
       renderSimulateBar();
-      renderTranscript();
-      renderDictionary();
+      renderHistory();
+      renderGuide();
       renderReverseTimeline();
       updatePlayPauseUI();
     }
@@ -2325,7 +1789,7 @@
       const colors = {
         success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
         warn: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
-        info: 'bg-slate-900/95 border-indigo-500/50 text-indigo-100'
+        info: 'bg-slate-900/95 border-slate-700 text-slate-200'
       };
       const toast = document.createElement('div');
       toast.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs sm:text-sm font-semibold shadow-2xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
@@ -2336,21 +1800,19 @@
         toast.style.opacity = '0';
         toast.style.transform = 'translateY(8px)';
         setTimeout(() => toast.remove(), 300);
-      }, 3200);
+      }, 3000);
     }
 
     /*************************************************************************
-     * 13. INITIALIZATION ON PAGE LOAD
+     * 16. INITIALIZATION
      *************************************************************************/
     window.addEventListener('DOMContentLoaded', () => {
+      updateNtfyUI();
+      renderSosButtons();
       renderSimulateBar();
-      renderDictionary();
-      // Render initial friendly wave hand in Reverse Stage
-      document.getElementById('avatarStageSvg').innerHTML = renderHandSVG(SIGNS_DB[6].pose, 'wave');
-      // Pre-warm speech synthesis voices
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.getVoices();
-      }
+      renderGuide();
+      document.getElementById('avatarStageSvg').innerHTML = renderHandSVG(EXACT_7_SIGNS[0].pose, 'pulse');
+      if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
     });
   </script>
 </body>
